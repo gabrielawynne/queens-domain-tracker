@@ -476,7 +476,7 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
 <script src="world.js"></script>
 <script src="save.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-<script>window.QD_WEB=true;
+<script>window.QD_WEB=true;window.QD_HOSTED_LEVELS=true;
 // stand-in compass: a low-poly stone ball with N E S W carved round its middle (drawn here, not the game's art)
 window.COMPASS=(()=>{const seg=8,rings=6,pos=[],uv=[],idx=[];
   for(let r=0;r<=rings;r++){const ph=r/rings*Math.PI;for(let k=0;k<=seg;k++){const th=k/seg*2*Math.PI;
@@ -726,7 +726,7 @@ const mbOf=a=>levelsOf(a).reduce((s,l)=>s+LEVELS[l].kb,0)/1024;
 const TOTAL_MB=ANAMES.reduce((s,a)=>s+mbOf(a),0);
 function busy(t,f){if(!t){$('busy').style.display='none';return}$('busy').style.display='block';$('busy').innerHTML=`<div class="bt">${esc(t)}</div>`+(f!=null?`<div class="bar2 big"><div style="width:${Math.round(f*100)}%"></div></div><div class="bp">${Math.round(f*100)}%</div>`:'')}
 const queue=[];
-let levelFiles=0;   // hosted build: level geometry comes only from files the viewer picks
+let levelFiles=window.QD_HOSTED_LEVELS?1:0;   // web build: levels are hosted (QD_HOSTED_LEVELS) or picked from a folder
 function want(a,front){if(areaLoaded(a)||(QD_WEB&&!levelFiles))return Promise.resolve();
   let q=queue.find(x=>x.a===a);if(!q){q={a};q.p=new Promise(r=>q.r=r);front?queue.unshift(q):queue.push(q)}else if(front){queue.splice(queue.indexOf(q),1);queue.unshift(q)}
   pump();return q.p}
@@ -1090,7 +1090,7 @@ barH();setMin(ui.min!==false);applyAreas();refresh();look();
   else overview(first,true);
   if(q.get('sel')){const e=E.find(x=>x.g===q.get('sel'));if(e)select(e,false)}
   want(first,true);
-  if(q.get('all')!=='0')loadAll(first);
+  if(q.get('all')!=='0'&&!window.QD_HOSTED_LEVELS)loadAll(first);   // website: other areas load when you go there (saves bandwidth)
 })();
 requestAnimationFrame(frame);
 }
