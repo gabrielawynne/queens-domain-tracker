@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queen's Domain Tracker</title>
+<link rel="icon" id="fav" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* A night-time survey table: stone-black glass over the 3D world, bone ink, one colour per kind of thing.
+   The world fills the screen; a dock along the bottom holds the save, the kinds, and one column per area. */
+:root{color-scheme:dark;--bg:#0d1012;--glass:rgba(15,18,21,.92);--card:#171b1f;--card2:#1d2227;--line:#2a3036;--line2:#3a424a;--ink:#ece8df;--dim:#9c9d98;--faint:#6c6f70;--skull:#5ef0b0;--dock:calc(100vh - 24px);--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 "Crimson Pro",Georgia,serif}
+canvas{display:block;cursor:grab;outline:none}
+canvas.look{cursor:grabbing}
+canvas.hover{cursor:pointer}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--skull);outline-offset:2px}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.closeb{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 14px 0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font:700 14px "Crimson Pro",Georgia,serif;flex:none;margin-left:4px}
+.closeb:hover{border-color:var(--skull);color:var(--skull)}
+.closeb .hb{display:grid;gap:4px}.closeb .hb i{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
+.icon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0;flex:none}
+.icon:hover{border-color:var(--line2)}
+.icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{font-weight:700;font-size:14px;border-radius:7px;padding:7px 12px;min-height:34px;border:1px solid var(--line);background:var(--card2);white-space:nowrap}
+.btn:hover{border-color:var(--line2)}
+.btn.go{background:var(--skull);border-color:var(--skull);color:#0d1012}
+.btn.sm{font-size:12.5px;min-height:28px;padding:3px 9px;font-weight:600}
+input[type=checkbox]{accent-color:var(--skull);width:16px;height:16px;margin:0;flex:none}
+kbd{font:600 12px "Crimson Pro",Georgia,serif;color:var(--ink);background:var(--card2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+code{font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+
+/* ---- big, easy-to-grab scrollbars ---- */
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:8px}
+::-webkit-scrollbar-thumb{background:#4a535b;border-radius:8px;border:3px solid transparent;background-clip:padding-box;min-height:40px;min-width:40px}
+::-webkit-scrollbar-thumb:hover{background:#6b757e;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+/* ---- dock ---- */
+/* two states only: fully open, or fully closed down to its toolbar. A quick slide between them. */
+#dock{position:fixed;left:12px;right:12px;bottom:12px;height:var(--dock);z-index:5;display:flex;flex-direction:column;overflow:hidden;transition:transform .16s cubic-bezier(.3,.7,.2,1);will-change:transform}
+body.min #dock{transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .16s cubic-bezier(.3,.7,.2,1),visibility 0s .16s}
+/* ---- hamburger + drawer ---- */
+#burger{position:fixed;left:12px;top:12px;z-index:6;width:48px;height:48px;padding:0;display:grid;place-content:center;gap:5px;border-radius:12px;transition:opacity .12s}
+#burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .16s,opacity .16s}
+#burger:hover{border-color:var(--line2)}
+body.drawer #burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+body.drawer #burger span:nth-child(2){opacity:0}
+body.drawer #burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+body:not(.min) #burger{opacity:0;pointer-events:none}
+#drawer{position:fixed;left:12px;top:12px;bottom:12px;width:min(400px,calc(100vw - 24px));z-index:5;display:flex;flex-direction:column;overflow:hidden;
+  transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .16s cubic-bezier(.3,.7,.2,1),visibility 0s .16s}
+body.drawer #drawer{transform:none;visibility:visible;transition:transform .16s cubic-bezier(.3,.7,.2,1)}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 72px;border-bottom:1px solid var(--line);min-height:76px}
+.dh h2{font:700 18px/1.1 "Crimson Pro",Georgia,serif;margin:0}
+.dh small{display:block;font-size:11.5px;letter-spacing:.05em;color:var(--faint);margin-top:3px}
+.dscroll{flex:1;overflow-y:auto;padding:14px}
+.sec{margin-top:18px}
+.sec h4{display:flex;justify-content:space-between;align-items:center;font:700 11.5px "Crimson Pro",Georgia,serif;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+.sec h4 button{font:600 12.5px "Crimson Pro",Georgia,serif;letter-spacing:0;text-transform:none;background:none;border:0;color:var(--dim);padding:2px 0}
+.sec h4 button:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(135deg,rgba(94,240,176,.09),rgba(94,240,176,0) 60%),var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ring{position:relative;width:86px;height:86px}
+.ring svg{width:86px;height:86px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 21px "Crimson Pro",Georgia,serif}
+.hero .big{font:700 26px/1 "Crimson Pro",Georgia,serif;color:var(--skull)}
+.hero .sub{font-size:13px;color:var(--dim);margin-top:3px}
+.hero .src{font-size:12px;color:var(--faint);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wide{width:100%;margin-top:10px;display:flex;justify-content:center;align-items:center;gap:8px;min-height:42px;font-size:15px}
+.wide kbd{background:rgba(13,16,18,.25);border-color:rgba(13,16,18,.35);color:#0d1012}
+.flys{display:flex;flex-direction:column;gap:4px}
+.fly{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.fly:hover{border-color:var(--line2);background:var(--card2)}
+.fly .n{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fly .l{font-size:12.5px;font-weight:700;color:var(--skull);white-space:nowrap}
+.fly .l.done{color:var(--faint);font-weight:600}
+.fly .pb{grid-column:1/-1;height:3px;border-radius:2px;background:#262c31;overflow:hidden}
+.fly .pb i{display:block;height:100%;background:var(--skull);opacity:.8}
+.fly.off .n{color:var(--faint)}
+.fly.me{background:rgba(255,243,92,.07);border-color:rgba(255,243,92,.3)}
+.fly.me .n{color:#fff35c}
+.badge{font:700 10px "Crimson Pro",Georgia,serif;letter-spacing:.06em;color:#0d1012;background:#fff35c;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.kt{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;font-weight:600;color:var(--faint)}
+.kt i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.3}
+.kt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt em{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums}
+.kt[aria-pressed=true]{color:var(--ink);border-color:color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 9%,var(--card))}
+.kt[aria-pressed=true] i{opacity:1;box-shadow:0 0 7px var(--c)}
+.kt[aria-pressed=true] em{color:var(--c)}
+.sws{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:14px;color:var(--ink);cursor:pointer;border-bottom:1px solid #22282d}
+.sw:last-child{border-bottom:0}
+.sw small{display:block;font-size:12px;color:var(--faint)}
+input.tg{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:11px;background:#2e353c;position:relative;cursor:pointer;flex:none;transition:background .12s}
+input.tg::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#aab0b4;transition:transform .12s,background .12s}
+input.tg:checked{background:var(--skull)}
+input.tg:checked::after{transform:translateX(16px);background:#0d1012}
+.df{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.df .btn{flex:1}
+.credit{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;font:500 13px "Crimson Pro",Georgia,serif;color:#e3ebe6;text-decoration:none;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
+.credit svg{filter:drop-shadow(0 1px 2px #000)}
+.credit b{font-weight:700;color:#fff}
+.credit:hover,.credit:hover b{color:#e9ffd6}
+.brandname{display:flex;flex-direction:column;gap:2px}
+.brandname small{font:600 11px "Crimson Pro",Georgia,serif;letter-spacing:.06em;color:var(--faint)}
+.bar{display:flex;align-items:center;gap:10px 14px;padding:10px 12px 9px;flex-wrap:nowrap}
+.chips,#cols{transition:opacity .12s}
+.bar h1{font:700 19px/1 "Crimson Pro",Georgia,serif;margin:0 4px 0 2px;white-space:nowrap}
+.savebox{display:flex;align-items:center;gap:8px;min-width:0}
+.savebox .s{font-size:12.5px;color:var(--dim);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.err{color:#ff8a7a;font-size:13px}
+.err:empty{display:none}
+.stats{display:flex;gap:16px;align-items:baseline}
+.stats div{white-space:nowrap;font-size:12.5px;color:var(--dim)}
+.stats b{font:700 20px/1 "Crimson Pro",Georgia,serif;color:var(--ink);margin-right:5px;font-variant-numeric:tabular-nums}
+.stats .hot b{color:var(--skull)}
+.grow{flex:1}
+.search{position:relative;flex:1 1 140px;max-width:300px}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px 7px 32px;font-size:14px}
+.search input::placeholder{color:var(--faint)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--faint);fill:none;stroke-width:2}
+.tog{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.tools{display:flex;gap:6px;align-items:center}
+.spd{font-size:12.5px;color:var(--faint);white-space:nowrap}
+.spd b{color:var(--dim)}
+
+.chips{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px 4px 8px;font-size:13px;font-weight:600;color:var(--faint);min-height:30px;white-space:nowrap;flex:none;overflow:hidden}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35;flex:none}
+.chip em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--faint);font-weight:700}
+.chip u{position:absolute;left:0;bottom:0;height:2px;background:var(--c);opacity:.0}
+.chip[aria-pressed=true]{color:var(--ink);border-color:color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.chip[aria-pressed=true] i{opacity:1;box-shadow:0 0 8px var(--c)}
+.chip[aria-pressed=true] em{color:var(--c)}
+.chip[aria-pressed=true] u{opacity:.7}
+.chip.done em{color:var(--faint)!important}
+.chip.all{color:var(--dim);padding:4px 11px}
+
+#cols{flex:1;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:10px 12px 12px;scroll-snap-type:x proximity}
+.col{flex:0 0 268px;display:flex;flex-direction:column;background:rgba(23,27,31,.72);border:1px solid var(--line);border-radius:9px;overflow:hidden;scroll-snap-align:start}
+.col.off{opacity:.55}
+.col.here{border-color:color-mix(in srgb,#fff35c 45%,var(--line))}
+.ch{padding:9px 10px 8px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 9px;align-items:center}
+.ch .n{font:700 14.5px/1.15 "Crimson Pro",Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .c{grid-column:2/-1;font-size:12px;color:var(--dim);display:flex;gap:4px 8px;flex-wrap:wrap}
+.ch .c em{font-style:normal;font-weight:700;color:var(--skull)}
+.ch .you{font:700 10.5px "Crimson Pro",Georgia,serif;letter-spacing:.06em;color:#0d1012;background:#fff35c;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.dots{grid-column:1/-1;display:flex;gap:3px;margin-top:5px;height:4px;border-radius:2px;overflow:hidden;background:#242a2f}
+.dots span{background:var(--c)}
+.cl{flex:1;overflow-y:auto;padding:5px;}
+.it{display:grid;grid-template-columns:12px minmax(0,1fr);gap:0 8px;align-items:start;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 7px;margin:0 0 1px}
+.it:hover{background:var(--card2);border-color:var(--line)}
+.it[aria-current=true]{background:var(--card2);border-color:var(--c)}
+.it i{width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:5px;box-shadow:0 0 6px color-mix(in srgb,var(--c) 60%,transparent)}
+.it.got i{background:transparent;border:2px solid var(--faint);box-shadow:none}
+.it .n{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it.got .n{color:var(--faint);text-decoration:line-through}
+.it .d{grid-column:2;font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--faint);font-size:13px;padding:10px 6px}
+.more{font-size:12px;color:var(--faint);padding:6px}
+.col.world{flex-basis:220px;padding:10px 12px;gap:8px;font-size:13px;color:var(--dim)}
+.col.world .n{font:700 14.5px "Crimson Pro",Georgia,serif;color:var(--ink)}
+.bar2{height:5px;border-radius:3px;background:#242a2f;overflow:hidden}
+.bar2>div{height:100%;background:var(--skull)}
+
+/* ---- popovers ---- */
+.pop{position:fixed;z-index:8;width:330px;padding:14px 16px;display:none;font-size:13.5px;color:var(--dim)}
+.pop.open{display:block}
+.pop h3{font:700 15px "Crimson Pro",Georgia,serif;color:var(--ink);margin:0 0 10px}
+.pop label{display:flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}
+
+/* ---- floating bits ---- */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-135%);font:600 12.5px "Crimson Pro",Georgia,serif;white-space:nowrap;padding:1px 7px;border-radius:5px;background:rgba(12,15,17,.78);color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.tag.sk{font:700 14px "Crimson Pro",Georgia,serif;color:var(--c)}
+.tag.sel{background:var(--c);color:#0d1012;border-color:var(--c);z-index:1}
+.tag.you{background:#fff35c;color:#0d1012;border-color:#fff35c;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:9;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;padding:12px 16px;font-size:14.5px;max-width:min(620px,calc(100vw - 24px));text-align:center;border-color:var(--skull)}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast code{color:var(--skull);font-size:13px}
+#tip{position:fixed;z-index:6;pointer-events:none;display:none;padding:6px 10px;font-size:13px;max-width:280px}
+#tip b{display:block;font-size:14px}
+#tip span{color:var(--dim)}
+/* selection card: top right, just under the compass (compass is 118 px tall, 4 px from the top) */
+#card{position:fixed;right:12px;top:132px;left:auto;z-index:5;width:min(360px,calc(100vw - 24px));padding:14px 16px;display:none;max-height:calc(100vh - 144px);overflow-y:auto}
+@media (max-width:760px){#card{top:12px;max-height:calc(100vh - 24px)}}
+#card .k{font:700 11.5px "Crimson Pro",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:6px}
+#card .k i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+#card h3{font:700 19px/1.15 "Crimson Pro",Georgia,serif;margin:5px 30px 6px 0}
+#card .st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+#card .st.got{background:#262b30;color:var(--dim)}
+#card p{margin:8px 0 0;font-size:13.5px;color:var(--dim)}
+#card p b{color:var(--ink);font-weight:600}
+#card .acts{display:flex;gap:8px;margin-top:12px}
+#card .x{position:absolute;top:10px;right:10px;width:30px;height:30px}
+#busy{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;padding:8px 14px;font-size:13.5px;font-weight:600;display:none;min-width:260px;text-align:center}
+#busy .bar2{margin-top:6px}
+
+/* ===== Game look: the Status & Inventory screen. Teal-green marble frames, dark olive-grey inset wells,
+   cream serif text with a drop shadow, a green bar on the chosen row, green scrollbars. ===== */
+:root{--ink:#ece6d2;--dim:#bdb6a1;--faint:#8a8676;--skull:#a6dc80;--sel1:#6a9b46;--sel2:#4b7a2f;
+  --well:linear-gradient(180deg,#34352e,#2a2b25);--wellb:#1a1b17;--row:rgba(0,0,0,.32);--r:3px;
+  --marble:linear-gradient(#5d7f79,#4c6e69)}
+body{font-size:16px;text-shadow:0 1px 1px rgba(0,0,0,.85)}
+/* big frames: solid marble with wells inside */
+#dock.panel,#drawer.panel{background:var(--marble);border:1px solid #142320;border-radius:4px;
+  box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(0,0,0,.25);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* small panels: a dark well with a marble frame round it */
+.panel{background:var(--well) padding-box,var(--marble) border-box;border:5px solid transparent;border-radius:4px;
+  box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px var(--wellb),inset 0 2px 8px rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* wells */
+.col,.hero,.sws,.flys,.chip,.kt,.btn,.icon,.closeb,.search input,kbd,.dots,.bar2,.fly .pb,.tag{background:var(--well);border:1px solid var(--wellb);border-radius:var(--r);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 2px 6px rgba(0,0,0,.45)}
+.bar h1{font-family:Cinzel,Georgia,serif;font-size:21px;font-weight:700;color:#fff;letter-spacing:.01em;text-shadow:0 2px 2px rgba(0,0,0,.9)}
+.brandname small,.dh small{color:#d4e2dc;text-shadow:0 1px 1px #000;font-size:12.5px}
+.dh{border-bottom:0}.dh h2{font-family:Cinzel,Georgia,serif;font-size:19px;font-weight:700;color:#fff;text-shadow:0 2px 2px #000}
+.df{border-top:0}
+.chips{border-bottom:0}
+.stats div,.savebox .s,.spd,.tog{color:#e3ebe6}
+.stats b{font-size:24px;font-weight:600}
+.stats .hot b{color:#e9ffd6}
+/* chosen / hover rows: the game's green bar */
+.btn.go,.it[aria-current=true],.fly.me{background:linear-gradient(180deg,var(--sel1),var(--sel2));border-color:#2c4a1b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.go kbd,.wide kbd{background:rgba(0,0,0,.25);border-color:rgba(0,0,0,.35);color:#fff;box-shadow:none}
+.btn,.icon,.closeb{color:var(--ink);font-weight:500;font-size:15px}
+.btn:hover,.icon:hover,.closeb:hover,.chip:hover,.kt:hover{border-color:#6a9b46;color:#fff}
+.btn.go:hover{filter:brightness(1.08)}
+/* lists: rows on one well, split by thin dark lines */
+.col{background:var(--well)}
+.ch{border-bottom:1px solid var(--row);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.ch .n,.col.world .n{font-size:18px;font-weight:600;color:#fff}
+.ch .c{font-size:13.5px}
+.cl{padding:0}
+.it{border:0;border-radius:0;margin:0;padding:8px 12px;border-bottom:1px solid var(--row);box-shadow:0 1px 0 rgba(255,255,255,.035)}
+.it:hover{background:rgba(106,155,70,.22);border-color:var(--row)}
+.it[aria-current=true] .d,.it[aria-current=true].got .n{color:#e9f5df}
+.it .n{font-size:16px;font-weight:500}
+.it .d{font-size:13.5px}
+.flys{gap:0;padding:0;overflow:hidden}
+.fly{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--row);box-shadow:0 1px 0 rgba(255,255,255,.035);padding:10px 12px}
+.fly:last-child{border-bottom:0}
+.fly:hover{background:rgba(106,155,70,.22)}
+.fly .n{font-size:16.5px;font-weight:500}
+.fly .l{font-size:14px;color:var(--skull)}
+.fly.me .n,.fly.me .l{color:#fff}
+.fly .pb,.dots,.bar2{background:#1d1e1a;border-radius:1px}
+.fly .pb i,.bar2>div{background:linear-gradient(90deg,#4b7a2f,#8fcf61)}
+.chip,.kt{font-size:14.5px;font-weight:500}
+.chip{border-radius:var(--r)}
+.chip[aria-pressed=true],.kt[aria-pressed=true]{background:linear-gradient(180deg,#3d3f35,#31322b);color:#fff;border-color:color-mix(in srgb,var(--c) 55%,#1a1b17)}
+.sec h4{color:#dde9e4;font-size:13px;letter-spacing:.08em}
+.hero .big{font-size:34px;color:#fff}.hero .sub{font-size:14px}
+.sws{padding:2px 12px}.sw{border-bottom:1px solid var(--row);font-size:15.5px}
+input.tg{background:#1d1e1a;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+input.tg:checked{background:linear-gradient(180deg,var(--sel1),var(--sel2))}
+input.tg:checked::after{background:#f1ecd9}
+input[type=checkbox]{accent-color:#6a9b46}
+.search input{font-size:15px;padding-top:8px;padding-bottom:8px}
+.badge,.ch .you{font-family:"Crimson Pro",Georgia,serif;font-size:11.5px;text-shadow:none}
+#card h3{font-size:23px;font-weight:600;color:#fff}
+#card p,.pop{font-size:15px}
+.pop h3{font-size:19px;color:#fff}
+.tag{font-size:14px;color:#f3eedc;border-color:color-mix(in srgb,var(--c) 60%,#1a1b17)}
+.tag.sel{background:linear-gradient(180deg,var(--sel1),var(--sel2));color:#fff;border-color:#2c4a1b}
+.tag.you,.tag.sel{text-shadow:none}
+#burger span{background:#f1ecd9;box-shadow:0 1px 1px #000}
+.ring circle:last-child{stroke:#8fcf61}
+/* the game's green scrollbar */
+/* square, and always shown on every list (even when everything fits) */
+::-webkit-scrollbar-track{background:#1d1e1a;border-radius:0;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#77a852,#4f7f33);border-radius:0;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,#77a852,#4f7f33);border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#8cc163,#5d943d);border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-button{display:none}
+.dscroll,.cl{overflow-y:scroll!important}
+#cols,.chips{overflow-x:scroll!important}
+
+/* ---- flat pass: see-through brown panels and green bars, square corners, a teal title band ---- */
+:root{--r:0;--brown:rgba(18,15,3,.76);--well:linear-gradient(var(--brown),var(--brown));--green:rgba(101,146,67,.62);--greenh:rgba(101,146,67,.32)}
+.col,.hero,.sws,.flys,.chip,.kt,.btn,.icon,.closeb,.search input,kbd,.tag,#burger{background:var(--well);border:0;border-radius:0;box-shadow:none}
+.panel{border-radius:0;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#dock.panel,#drawer.panel{border-radius:0;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.dots,.bar2,.fly .pb{background:rgba(0,0,0,.35);border:0;border-radius:0;box-shadow:none}
+.fly .pb i,.bar2>div,.dots span{background:var(--green)}
+.btn.go,.it[aria-current=true],.fly.me,.tag.sel,input.tg:checked{background:var(--green);border:0;box-shadow:none;color:#fff}
+.btn.go:hover{filter:none;background:rgba(124,166,95,.78)}
+.it,.fly,.ch,.sw{border-bottom:0;box-shadow:none}
+.it:hover,.fly:hover{background:var(--greenh)}
+.btn:hover,.icon:hover,.closeb:hover,.chip:hover,.kt:hover{background:var(--greenh);color:#fff}
+.chip[aria-pressed=true],.kt[aria-pressed=true]{background:var(--well);box-shadow:inset 0 -2px 0 var(--c);border:0}
+.chip u{display:none}
+input.tg{border-radius:0;background:rgba(0,0,0,.4);box-shadow:none}
+input.tg::after{border-radius:0}
+.badge,.ch .you{border-radius:0}
+.ring circle:last-child{stroke-linecap:butt}
+/* the title band across the top, as on the game's menus */
+.bar,.dh{background:linear-gradient(180deg,rgba(52,92,104,.5),rgba(40,76,88,.5));border-bottom:1px solid rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.bar{margin-bottom:10px}
+.dh{margin-bottom:2px}
+/* Firefox draws its own scrollbars: give it the same colours, full width */
+@supports (-moz-appearance:none){*{scrollbar-color:#adadad rgba(0,0,0,.18);scrollbar-width:auto}
+  /* Firefox lays its scrollbars over the content: leave them room */
+  .chips{padding-bottom:22px}#cols{padding-bottom:24px}.cl{padding-right:16px}.dscroll{padding-right:20px}}
+/* ===== Bevels, measured off a 1920x1080 in-game Status & Inventory screen. Light comes from the top left.
+   SUNK (every brown panel is cut into the stone): top + left walls in shade (marble x0.55), bottom + right walls lit
+     (marble x1.2). Main walls are 20-21 px at 1080p = 1.9vh.
+   RIB (two panels stacked in one column): ~6 px lit wall of the upper panel straight into ~6 px shaded wall of the
+     lower one, no flat stone between.
+   GAP (side-by-side columns): 21 px lit wall, ~37 px flat marble, 21 px shaded wall.
+   RAISED (title band, outer frame): a 1 px highlight on top/left, shaded faces on bottom/right; the title band is
+     a see-through teal tint over the marble and its underside is a dark teal face.
+   The walls are see-through tints, so the marble pattern carries on through them, as in the game. ===== */
+:root{--bev:clamp(10px,1.9vh,21px);--rib:clamp(4px,.56vh,6px);--shade:rgba(0,0,0,.45);--lit:rgba(255,255,255,.14)}
+.sunk,.hero,.sws,.flys,.ch,.cl,.col.world{border-style:solid;border-width:var(--bev);border-color:var(--shade) var(--lit) var(--lit) var(--shade);background-clip:padding-box}
+.col{background:transparent!important;border:0;box-shadow:none;flex-basis:300px}
+.ch,.cl{background:var(--well)}
+.ch{border-bottom-width:var(--rib)}
+.cl{border-top-width:var(--rib)}
+.col.world{background:var(--well)!important}
+.col.here .ch,.col.here .cl{border-color:var(--shade) var(--lit) var(--lit) var(--shade);box-shadow:inset 0 0 0 2px rgba(255,243,92,.55)}
+.col.here{box-shadow:none}
+#cols{gap:calc(var(--bev)*1.7);padding:4px calc(var(--bev)*.9) 12px}
+/* raised title band */
+.bar,.dh{background:rgba(60,110,120,.3);border-style:solid;border-width:1px var(--bev) var(--bev) 1px;
+  border-color:rgba(255,255,255,.35) rgba(10,40,45,.5) rgba(10,40,45,.5) rgba(255,255,255,.35);box-shadow:none;background-clip:padding-box;margin:0 0 calc(var(--bev)*.8)}
+/* raised outer frame */
+#dock.panel,#drawer.panel{border-style:solid;border-width:1px var(--bev) var(--bev) 1px;border-color:rgba(255,255,255,.35) rgba(0,0,0,.45) rgba(0,0,0,.45) rgba(255,255,255,.35)}
+.dscroll{padding:6px 14px 14px}.df{padding:8px 14px 12px}
+.hero,.flys,.sws{margin-top:2px}
+/* keep the brown inside the walls so the stone shows through them (a later background: shorthand resets clip) */
+.hero,.sws,.flys,.ch,.cl,.col.world,.bar,.dh{background-clip:padding-box!important}
+.bar,.dh{border-right-color:rgba(10,40,45,.55);border-bottom-color:rgba(10,40,45,.55)}
+/* raised pieces have all four faces (game: a ~20 px top face, barely lighter, mitred into the dark right face,
+   with a bright line where it meets the slab); the teal tint runs under the faces too */
+.bar,.dh{border-width:var(--bev)!important;border-color:rgba(255,255,255,.07) rgba(10,40,45,.55) rgba(10,40,45,.55) rgba(255,255,255,.07)!important;
+  background-clip:border-box!important;box-shadow:inset 2px 2px 0 rgba(255,255,255,.32)}
+/* the background stone itself is flat: only the pieces set on it are bevelled */
+#dock.panel,#drawer.panel{border:0!important;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#dock,#drawer{padding:calc(var(--bev)*.6)}
+.dh{padding-left:46px}
+.qicon{width:54px;height:54px;flex:none;image-rendering:pixelated;filter:brightness(1.18) contrast(1.08) drop-shadow(0 3px 2px rgba(0,0,0,.65));margin:-6px -2px -6px 0}
+.dh .qicon{width:46px;height:46px}
+/* scrollbars as in the game: a flat pale-grey bar, no track of its own (measured: rgb 173, 10 px at 1080p; 12 px here) */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:0}
+::-webkit-scrollbar-thumb,::-webkit-scrollbar-thumb:horizontal{background:#adadad!important;border:0!important;border-radius:0!important;min-height:40px;min-width:40px}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:horizontal:hover{background:#cfcfcf!important;border:0!important}
+/* loading bars: a trough sunk into the stone (same bevel rule as the panels), flat see-through green fill */
+.bar2{height:12px;border-style:solid;border-width:3px;border-color:var(--shade) var(--lit) var(--lit) var(--shade);background:rgba(18,15,3,.76)!important;background-clip:padding-box;border-radius:0}
+.bar2>div{height:100%;background:var(--green)!important;transition:width .25s;
+  background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.18) 10px 12px)!important}
+.bar2.big{height:20px;border-width:4px;margin-top:8px}
+#busy{min-width:340px;padding:12px 18px 10px;top:auto;bottom:70px;font-size:16px;font-weight:500}
+#busy .bt{color:#fff}
+#busy .bp{margin-top:4px;font-size:13.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* title centred in the band: save + stats on the left, search + buttons on the right */
+.bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.bc{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px}
+.bc .brandname{text-align:center;align-items:center}
+.bl{grid-column:1;grid-row:1;display:flex;align-items:center;gap:12px;min-width:0}
+.br{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.br .search{max-width:240px}
+.dh{justify-content:center;text-align:center;padding:8px 38px!important;gap:8px}
+.dh .qicon{width:40px;height:40px;margin:-4px 0}
+.dh h2{font-size:16px!important}.dh small{font-size:11.5px}
+.dh>div{min-width:0}
+@media (max-width:1300px){.bl .stats{display:none}}
+@media (max-width:900px){.bar{grid-template-columns:1fr}.bc,.bl,.br{grid-column:1;grid-row:auto;justify-content:center}}
+@media (max-width:760px){.bar .qicon{display:none}}#burger{left:16px;top:16px}
+.dh{padding-left:58px}.dh h2{font-size:17px;white-space:nowrap}
+
+@media (max-width:1300px){.stats div span,.savebox .s,.spd{display:none}}
+@media (max-width:900px){.bar{flex-wrap:wrap}.search{max-width:none;order:9;flex-basis:100%}.brandname small{display:none}}
+@media (max-width:760px){.bar h1{font-size:16px}.spd{display:none}.col{flex-basis:78vw}}
+@media (prefers-reduced-motion:reduce){#dock{transition:none}}
+</style>
+<script>{// menu stone: the game's own textures when ui.js is here (local copy), otherwise a drawn imitation
+const u=window.QD_UI,R=document.documentElement.style;
+if(u){R.setProperty('--marble',`linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),url("${u.frame}") 0 0/512px 512px,#6b766d`)}
+else{const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420"><filter id="m" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="11" stitchTiles="stitch" result="n"/>
+<feColorMatrix in="n" type="matrix" values=".42 0 0 0 .25  .52 0 0 0 .26  .48 0 0 0 .25  0 0 0 0 1" result="base"/>
+<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="5" seed="4" stitchTiles="stitch" result="b"/>
+<feColorMatrix in="b" type="matrix" values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .19  -5 0 0 0 2.55" result="blotmask"/>
+<feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="3" seed="21" stitchTiles="stitch" result="f"/>
+<feColorMatrix in="f" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.5 0 0 0 -1.3" result="fine"/>
+<feComposite in="blotmask" in2="fine" operator="arithmetic" k1="1" result="blots"/>
+<feTurbulence type="turbulence" baseFrequency=".06" numOctaves="4" seed="9" stitchTiles="stitch" result="t"/>
+<feColorMatrix in="t" type="matrix" values="0 0 0 0 .25  0 0 0 0 .26  0 0 0 0 .25  -7 0 0 0 .75" result="cracks"/>
+<feMerge><feMergeNode in="base"/><feMergeNode in="blots"/><feMergeNode in="cracks"/></feMerge></filter>
+<rect width="420" height="420" filter="url(#m)"/></svg>`;
+R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0/420px 420px,#6b766d`)}}</script>
+</head>
+<body>
+<section id="dock" class="panel" aria-label="Atlas">
+  <div class="bar">
+    <div class="bc"><canvas class="qicon" width="64" height="64" aria-hidden="true"></canvas><div class="brandname"><h1>Queen's Domain Tracker</h1><small>queensdomaintracker.com</small></div></div>
+    <div class="bl"><div class="savebox">
+      <input type="file" id="file" accept=".sav" hidden><input type="file" id="lvIn" webkitdirectory multiple hidden>
+      <button class="btn go" id="pick" type="button">Load save</button>
+      <span class="s" id="src">No save loaded</span>
+      <span class="err" id="err" role="alert"></span>
+    </div>
+    <div class="stats" id="stats"></div></div>
+    <div class="br">
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search, e.g. dagger, crest, Erma" aria-label="Search everything"></div>
+    <label class="tog"><input type="checkbox" id="showGot"> Show collected</label>
+    <span class="spd">speed <b id="spd"></b></span>
+    <div class="tools">
+      <button class="icon" id="bHelp" type="button" aria-label="Controls and help" title="Controls and help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg></button>
+      <button class="closeb" id="bMin" type="button" aria-label="Close the tracker (Esc)" title="Close the tracker (Esc)"><span class="hb"><i></i><i></i><i></i></span>Close</button>
+    </div>
+  </div></div>
+  <div class="chips" id="cats" role="group" aria-label="Kinds of things to show"></div>
+  <div id="cols"></div>
+</section>
+<button id="burger" class="panel" type="button" aria-label="Menu (M)" title="Menu (M)" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+<aside id="drawer" class="panel" aria-label="Menu">
+  <div class="dh"><canvas class="qicon" width="64" height="64" aria-hidden="true"></canvas><div><h2>Queen's Domain Tracker</h2><small>queensdomaintracker.com</small></div></div>
+  <div class="dscroll">
+    <div class="hero" id="dHero"></div>
+    <div id="dWeb" hidden style="margin-top:10px;font-size:13px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px">This online version shows every marker, but not the game's 3D levels. Got the <b>levels</b> folder? Load it to see the world.<br><button class="btn sm" type="button" data-levels style="margin-top:6px">Load level files…</button></div>
+    <button class="btn go wide" id="dTracker" type="button">Open the full tracker <kbd>T</kbd></button>
+    <div class="sec"><h4>Fly to</h4><div class="flys" id="dAreas"></div></div>
+    <div class="sec"><h4>On the map <button type="button" id="dAll">Show all</button></h4><div class="kinds" id="dKinds"></div></div>
+    <div class="sec"><h4>View</h4>
+      <div class="sws">
+        <label class="sw"><span>Collected and opened<small>Show done things in grey</small></span><input class="tg" type="checkbox" id="dGot"></label>
+        <label class="sw"><span>Light beams<small>Over things still to find</small></span><input class="tg" type="checkbox" id="lyBeams" checked></label>
+        <label class="sw"><span>Name tags<small>Near the camera</small></span><input class="tg" type="checkbox" id="lyLabels" checked></label>
+        <label class="sw"><span>See through walls<small>Faint markers inside buildings</small></span><input class="tg" type="checkbox" id="lyXray" checked></label>
+        <label class="sw"><span>Water</span><input class="tg" type="checkbox" id="lyWater" checked></label>
+        <label class="sw"><span>Ancient World sky</span><input class="tg" type="checkbox" id="lyCloud" checked></label>
+        <label class="sw"><span>Distance fog</span><input class="tg" type="checkbox" id="lyFog" checked></label>
+      </div>
+    </div>
+  </div>
+  <div class="df" style="flex-direction:column">
+    <button class="btn go" id="dQuick" type="button" hidden>Reload save <kbd style="background:rgba(13,16,18,.25);border-color:rgba(13,16,18,.35);color:#0d1012">R</kbd></button>
+    <button class="btn" id="dLink" type="button" hidden title="Pick your SaveGames folder once; after that the tracker reads the newest save by itself">Link save folder (quick reload)</button>
+    <div style="display:flex;gap:8px"><button class="btn" id="dSave" type="button" style="flex:1">Load a save file</button><button class="btn" id="dHelp" type="button" style="flex:1">Controls</button></div>
+    <a class="credit" href="https://github.com/Fcorre000" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Made by <b>Fcorre000</b></a>
+  </div>
+</aside>
+<div class="pop panel" id="pHelp" role="dialog" aria-label="Controls and help">
+  <h3>Controls</h3>
+  <div class="keys">
+    <span><kbd>Drag</kbd></span><span>Look around</span>
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move (<kbd>↑</kbd><kbd>↓</kbd> too)</span>
+    <span><kbd>←</kbd> <kbd>→</kbd></span><span>Turn left / right</span>
+    <span><kbd>Space</kbd> <kbd>Q</kbd></span><span>Up / down (<kbd>E</kbd>, <kbd>C</kbd> too)</span>
+    <span><kbd>Shift</kbd></span><span>4× speed; mouse wheel sets base speed</span>
+    <span><kbd>Click</kbd></span><span>Select a marker; <kbd>F</kbd> flies to it</span>
+    <span><kbd>M</kbd></span><span>Menu: fly to areas, toggles</span>
+    <span><kbd>T</kbd> <kbd>/</kbd></span><span>Full tracker; search it</span>
+    <span><kbd>R</kbd></span><span>Reload your save (once the save folder is linked)</span>
+    <span><kbd>Esc</kbd></span><span>Close whatever is open</span>
+  </div>
+  <h3 style="margin-top:14px">Your save</h3>
+  <b style="color:var(--ink)">Quick reload:</b> in the menu, use <b style="color:var(--ink)">Link save folder</b> and pick the folder below (or any folder above it). From then on the tracker picks the newest save by itself when the page opens, when you switch back from the game, or when you press <kbd>R</kbd>. Chrome or Edge may ask you to allow access again after a restart.<br><br>
+  Usually in <code>%LOCALAPPDATA%\QueensDomain\Saved\SaveGames\&lt;Steam ID&gt;\</code>. Load whichever of <code>World0.sav</code> or <code>World0_Suspend_0.sav</code> is newest, or drop it on the page. It is read here and never uploaded.
+</div>
+<div id="labels"></div>
+<div id="tip" class="panel"></div>
+<div id="toast" class="panel" role="status" aria-live="polite"></div>
+<div id="card" class="panel" aria-live="polite"></div>
+<div id="busy" class="panel"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="skulls.js"></script>
+<script src="world.js"></script>
+<script src="save.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<script>window.QD_WEB=true;
+// stand-in compass: a low-poly stone ball with N E S W carved round its middle (drawn here, not the game's art)
+window.COMPASS=(()=>{const seg=8,rings=6,pos=[],uv=[],idx=[];
+  for(let r=0;r<=rings;r++){const ph=r/rings*Math.PI;for(let k=0;k<=seg;k++){const th=k/seg*2*Math.PI;
+    pos.push(Math.cos(th)*Math.sin(ph),Math.sin(th)*Math.sin(ph),Math.cos(ph));uv.push(1-k/seg,r/rings)}}
+  for(let r=0;r<rings;r++)for(let k=0;k<seg;k++){const a=r*(seg+1)+k,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const c=document.createElement('canvas');c.width=128;c.height=64;
+  const draw=()=>{const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#8d9084');g.addColorStop(.5,'#b9b8a6');g.addColorStop(1,'#6d6f66');
+    x.fillStyle=g;x.fillRect(0,0,128,64);for(let i=0;i<260;i++){x.fillStyle=`rgba(${Math.random()<.5?'40,42,38':'230,228,210'},${Math.random()*.25})`;x.fillRect(Math.random()*128|0,Math.random()*64|0,2,2)}
+    x.fillStyle='#3a3b35';x.fillRect(0,19,128,26);x.fillStyle='#e9e4c8';x.textAlign='center';x.textBaseline='middle';x.font='700 26px UnifrakturCook, serif';
+    ['S','E','N','W'].forEach((L,i)=>{x.fillText(L,(i*32+16+COMPASS_SHIFT)%128,33)})};
+  const COMPASS_SHIFT=16;draw();
+  const ready=(document.fonts?document.fonts.load('700 26px UnifrakturCook'):Promise.resolve()).then(draw).catch(()=>{});
+  return {pos,uv,idx,canvas:c,ready}})();
+</script>
+<script>window.QD_WEB=window.QD_WEB||false;window.QD={chunks:{},waiting:{},chunk(n,b){this.chunks[n]=b;(this.waiting[n]||[]).forEach(f=>f())}};</script>
+<script src="manifest.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const V=(x,y,z)=>new THREE.Vector3(x/100,z/100,y/100);   // UE cm -> viewer metres (x, up, z)
+const AREAS=QD.manifest.areas, LEVELS=QD.manifest.levels, ANAMES=Object.keys(AREAS).filter(a=>AREAS[a].some(l=>LEVELS[l]));
+const short=a=>a.replace(/^(Isle of |Tower of )/,'');
+
+// ---------- kinds of things ----------
+const CATS=[
+  {k:'skull',label:'Silver skulls',c:'#5ef0b0',on:1,beam:1,shape:'skull',track:1},
+  {k:'weapon',label:'Weapons',c:'#ff6b6b',on:1,beam:1,shape:'gem',track:1},
+  {k:'accessory',label:'Accessories',c:'#ff8fd0',on:1,beam:1,shape:'gem',track:1},
+  {k:'treasure',label:'Treasures',c:'#ffd166',on:1,beam:1,shape:'gem',track:1},
+  {k:'key',label:'Key items',c:'#b794ff',on:1,beam:1,shape:'gem',track:1},
+  {k:'energy',label:'Energy cells',c:'#46d2ff',on:1,beam:1,shape:'gem',track:1},
+  {k:'upgrade',label:'Upgrades',c:'#c6f432',on:1,beam:1,shape:'gem',track:1},
+  {k:'chest',label:'Chests',c:'#e0a96d',on:1,beam:1,shape:'box',track:1},
+  {k:'secret',label:'Secret walls',c:'#dfe7ee',on:1,beam:0,shape:'slab',track:1},
+  {k:'egg',label:'Orbewa eggs',c:'#fff1b8',on:1,beam:0,shape:'egg',track:1},
+  {k:'npc',label:'NPCs',c:'#ffb38a',on:1,beam:0,shape:'cone',track:0},
+  {k:'save',label:'Save points',c:'#f0a24a',on:1,beam:0,shape:'flame',track:0},
+  {k:'tp',label:'Teleporters',c:'#86a9ff',on:1,beam:0,shape:'ring',track:0},
+  {k:'shrine',label:'Altars and fountains',c:'#e0b0ff',on:0,beam:0,shape:'gem',track:1},
+  {k:'food',label:'Food pedestals',c:'#ff9f68',on:0,beam:0,shape:'gem',track:1},
+  {k:'note',label:'Notes and hints',c:'#cbb7a0',on:0,beam:0,shape:'slab',track:0},
+  {k:'consumable',label:'Consumables',c:'#7dd3fc',on:0,beam:0,shape:'gem',track:1},
+  {k:'coins',label:'Coins',c:'#e8c547',on:0,beam:0,shape:'coin',track:1},
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
+
+// ---------- entities ----------
+const skullNo=new Map(RELICS.map(r=>[r[1],r[0]]));
+const E=[];
+for(const [c,n,ai,x,y,z,g,inside,has] of WORLD){
+  const a=WORLD_AREAS[ai];
+  E.push({c,n,a,x,y,z,g,inside,has:has?has.split('|'):[],p:V(x,y,z),no:c==='skull'?skullNo.get(g):null});
+}
+for(const [k,n,a,x,y,z] of MARKS)E.push({c:k==='s'?'save':'tp',n,a,x,y,z,g:'',inside:'',has:[],p:V(x,y,z)});
+E.forEach((e,i)=>e.i=i);
+const SAVES=E.filter(e=>e.c==='save');
+const chestByG=new Map(E.filter(e=>e.c==='chest').map(e=>[e.g,e]));
+const ALLG=E.map(e=>e.g).filter(Boolean);
+
+// ---------- state ----------
+const UI_KEY='qd-atlas-ui',SAVE_KEY='qd-atlas-save';
+let ui={cats:Object.fromEntries(CATS.map(c=>[c.k,!!c.on])),showGot:false,beams:true,xray:true,labels:true,water:true,cloud:true,fog:true,hidden:[],tab:'find'};
+try{Object.assign(ui,JSON.parse(localStorage.getItem(UI_KEY)||'{}'))}catch(e){}
+for(const c of CATS)if(!(c.k in ui.cats))ui.cats[c.k]=!!c.on;
+const saveUI=()=>{try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch(e){}};
+let st={got:new Set(),turned:0,pos:null,src:''},sel=null,query='';
+function setSave(s){st={got:new Set(s.got),turned:s.turned||0,pos:s.pos||null,src:s.src||''}}
+const BAKED=typeof MY_SAVE!=='undefined'?MY_SAVE:null;
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Array.isArray(s.got))setSave(s);else if(BAKED)setSave(BAKED)}catch(e){if(BAKED)setSave(BAKED)}
+
+const tracked=e=>CAT[e.c].track&&!!e.g;
+const got=e=>tracked(e)&&st.got.has(e.g);
+const left=e=>tracked(e)&&!st.got.has(e.g);
+const areaOn=a=>!ui.hidden.includes(a);
+function statusText(e){
+  if(!tracked(e))return null;
+  const g=st.got.has(e.g);
+  if(e.c==='chest')return g?'Opened':'Not opened';
+  if(e.c==='secret')return g?'Opened':'Not found yet';
+  return g?'Collected':'Still to find';
+}
+
+// ---------- three.js scene ----------
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const FOG=0x182025;scene.background=new THREE.Color(FOG);const fog=new THREE.Fog(FOG,300,2600);scene.fog=fog;
+const cam=new THREE.PerspectiveCamera(70,1,0.1,6000);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x2a2418,0.95));
+const sun=new THREE.DirectionalLight(0xfff1dc,0.75);sun.position.set(0.4,1,0.25);scene.add(sun);
+const levelMat=new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0,side:THREE.DoubleSide});
+const waterMat=new THREE.MeshBasicMaterial({color:0x3f95cc,transparent:true,opacity:0.32,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
+const cloudMat=new THREE.MeshBasicMaterial({color:0xd8dee6,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});
+const areaGroups=Object.fromEntries(ANAMES.map(a=>{const g=new THREE.Group();scene.add(g);return [a,g]}));
+
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;
+  // keep the centre of the view in the open space above the dock
+  cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+
+// ---------- PSX compass: the game's own stone ball (S E N W carved round it), turned by the camera's heading,
+// rendered at 64 px and blown up with nearest-neighbour filtering like the PlayStation-style HUD ----------
+const cmp=(()=>{
+  const g=new THREE.BufferGeometry(),P=COMPASS.pos,p=new Float32Array(P.length);
+  for(let i=0;i<P.length;i+=3){p[i]=P[i];p[i+1]=P[i+2];p[i+2]=P[i+1]}   // UE (x,y,z) -> viewer (x,z,y), as for the world
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(COMPASS.uv),2));
+  g.setIndex(COMPASS.idx);g.computeVertexNormals();
+  const tex=COMPASS.canvas?new THREE.CanvasTexture(COMPASS.canvas):new THREE.TextureLoader().load(COMPASS.tex);if(COMPASS.ready)COMPASS.ready.then(()=>tex.needsUpdate=true);
+  tex.flipY=false;tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
+  const ball=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex,flatShading:true,side:THREE.DoubleSide}));
+  const cs=new THREE.Scene();cs.add(ball);
+  cs.add(new THREE.AmbientLight(0xffffff,0.55));const l=new THREE.DirectionalLight(0xfff4e0,0.75);l.position.set(-1,2,1.5);cs.add(l);
+  const cc=new THREE.PerspectiveCamera(30,1,0.1,20);
+  const rt=new THREE.WebGLRenderTarget(64,64,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+  const hud=new THREE.Scene(),hc=new THREE.OrthographicCamera(0,1,1,0,-1,1);
+  const quad=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:rt.texture,transparent:true,depthTest:false}));hud.add(quad);
+  return {cs,cc,rt,hud,hc,quad};
+})();
+// ---------- banner icon: the same compass ball, spinning slowly with a slight tilt (64 px, sharp pixels) ----------
+const qicon=(()=>{
+  let r;try{r=new THREE.WebGLRenderer({alpha:true,antialias:false});r.setPixelRatio(1);r.setSize(64,64,false)}catch(e){return null}
+  const c=new THREE.PerspectiveCamera(30,1,0.1,20),cv=[...document.querySelectorAll('.qicon')],t0=performance.now();let last=0;
+  function draw(now){
+    const a=(now-t0)/1000*0.9,tilt=0.38+Math.sin((now-t0)/1000*0.7)*0.12;   // one turn every ~7 s, gently nodding
+    c.position.set(Math.sin(a)*Math.cos(tilt)*3.7,Math.sin(tilt)*3.7,Math.cos(a)*Math.cos(tilt)*3.7);c.lookAt(0,0,0);
+    r.setClearColor(0x000000,0);r.clear();r.render(cmp.cs,c)}
+  function frame(now){requestAnimationFrame(frame);
+    const shown=!document.body.classList.contains('min')||document.body.classList.contains('drawer');
+    if(!shown||now-last<33||document.hidden)return;last=now;draw(now);
+    for(const k of cv){const x=k.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);x.drawImage(r.domElement,0,0)}}
+  requestAnimationFrame(frame);
+  // browser tab icon: the same ball, 32 px, ~8 frames a second (browsers slow timers in background tabs, so it turns slower there)
+  const fav=document.getElementById('fav'),fc=document.createElement('canvas');fc.width=fc.height=32;const fx=fc.getContext('2d');
+  setInterval(()=>{try{draw(performance.now());fx.imageSmoothingEnabled=false;fx.clearRect(0,0,32,32);fx.drawImage(r.domElement,0,0,64,64,0,0,32,32);fav.href=fc.toDataURL('image/png')}catch(e){}},125);
+  return r})();
+function drawCompass(){
+  if(innerWidth<=760)return;
+  // the compass camera copies the view's full orientation (yaw and pitch) and sits behind the ball, so the ball turns
+  // and tips with you: the letter facing you is your heading (north = UE -Y), looking down shows its top
+  cmp.cc.quaternion.copy(cam.quaternion);cmp.cc.position.set(0,0,4.4).applyQuaternion(cam.quaternion);
+  renderer.setRenderTarget(cmp.rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(cmp.cs,cmp.cc);renderer.setRenderTarget(null);
+  const S=118;cmp.hc.right=innerWidth;cmp.hc.top=innerHeight;cmp.hc.updateProjectionMatrix();
+  cmp.quad.scale.set(S,S,1);cmp.quad.position.set(innerWidth-S/2-8,innerHeight-S/2-4,0);
+  renderer.autoClear=false;renderer.render(cmp.hud,cmp.hc);renderer.autoClear=true;
+}
+
+// ---------- markers (one instanced mesh per kind; collected ones in a grey twin) ----------
+function shapeGeo(s){
+  switch(s){
+    case 'skull':return new THREE.IcosahedronGeometry(0.5,1);
+    case 'box':{const g=new THREE.BoxGeometry(0.9,0.6,0.6);return g}
+    case 'slab':return new THREE.BoxGeometry(0.9,0.9,0.18);
+    case 'egg':{const g=new THREE.SphereGeometry(0.38,12,8);g.scale(1,1.35,1);return g}
+    case 'cone':{const g=new THREE.ConeGeometry(0.42,1.1,10);g.translate(0,0.2,0);return g}
+    case 'flame':return new THREE.OctahedronGeometry(0.6);
+    case 'ring':{const g=new THREE.TorusGeometry(0.8,0.16,8,24);g.rotateX(Math.PI/2);return g}
+    case 'coin':{const g=new THREE.CylinderGeometry(0.35,0.35,0.1,14);g.rotateX(Math.PI/2);return g}
+    default:return new THREE.OctahedronGeometry(0.5);
+  }
+}
+const beamGeo=new THREE.CylinderGeometry(0.22,0.22,70,8,1,true);beamGeo.translate(0,35,0);
+const gotMat=new THREE.MeshBasicMaterial({color:0x4d5257,fog:false,transparent:true,opacity:.85});
+const markGroup=new THREE.Group();scene.add(markGroup);
+const MK={};
+for(const c of CATS){
+  const list=E.filter(e=>e.c===c.k);if(!list.length)continue;
+  const geo=shapeGeo(c.shape);
+  const lm=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:c.c,fog:false}),list.length);
+  const gm=new THREE.InstancedMesh(geo,gotMat,list.length);
+  const bm=c.beam?new THREE.InstancedMesh(beamGeo,new THREE.MeshBasicMaterial({color:c.c,transparent:true,opacity:.22,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}),list.length):null;
+  for(const m of [lm,gm,bm])if(m){m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.frustumCulled=false;markGroup.add(m)}
+  lm.renderOrder=3;gm.renderOrder=3;if(bm)bm.renderOrder=2;
+  // x-ray twin: same instances drawn faintly through walls, so things inside buildings still show
+  const xm=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:c.c,fog:false,transparent:true,opacity:.4,depthTest:false,depthWrite:false}),list.length);
+  xm.instanceMatrix=lm.instanceMatrix;xm.count=0;xm.frustumCulled=false;xm.renderOrder=4;markGroup.add(xm);
+  MK[c.k]={lm,gm,bm,xm,list,L:[],G:[]};
+}
+const selRing=new THREE.Mesh(new THREE.TorusGeometry(1,0.07,8,40),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,depthTest:false,transparent:true}));
+selRing.rotation.x=Math.PI/2;selRing.renderOrder=5;selRing.visible=false;scene.add(selRing);
+const you=new THREE.Mesh(new THREE.SphereGeometry(0.55,16,8),new THREE.MeshBasicMaterial({color:0xfff35c,fog:false}));scene.add(you);
+
+const visible=e=>ui.cats[e.c]&&areaOn(e.a)&&(ui.showGot||!got(e));
+function rebuildMarkers(){
+  for(const k in MK){const o=MK[k];o.L=[];o.G=[];
+    if(ui.cats[k])for(const e of o.list){if(!areaOn(e.a))continue;if(got(e)){if(ui.showGot)o.G.push(e)}else o.L.push(e)}
+    o.lm.count=o.L.length;o.gm.count=o.G.length;o.xm.count=ui.xray?o.L.length:0;if(o.bm)o.bm.count=ui.beams&&tracked(o.list[0])?o.L.length:0;
+  }
+}
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),_e=new THREE.Euler();
+const mscale=d=>Math.min(5,Math.max(1,d/70));
+function updateMarkers(now){
+  const pulse=1+Math.sin(now/320)*0.15,spin=now/1400;
+  for(const k in MK){const o=MK[k];
+    _e.set(0,o.list[0].c==='ring'?0:spin,0);_q.setFromEuler(_e);
+    for(const [arr,mesh,pl] of [[o.L,o.lm,pulse],[o.G,o.gm,0.7]]){
+      for(let i=0;i<arr.length;i++){const e=arr[i];
+        const s=mscale(cam.position.distanceTo(e.p))*pl*(sel===e?1.5:1);
+        _p.copy(e.p);_p.y+=0.6*s;_s.setScalar(s);_m.compose(_p,_q,_s);mesh.setMatrixAt(i,_m);
+      }
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+    if(o.bm&&o.bm.count){for(let i=0;i<o.L.length;i++){const e=o.L[i];const w=Math.min(8,Math.max(1,cam.position.distanceTo(e.p)/120));
+      _q.identity();_s.set(w,1,w);_m.compose(e.p,_q,_s);o.bm.setMatrixAt(i,_m)}o.bm.instanceMatrix.needsUpdate=true}
+  }
+}
+
+// ---------- level chunk loading ----------
+const loaded={};let loading=null;
+function script(name){return new Promise((ok,bad)=>{
+  if(QD.chunks[name])return ok();
+  (QD.waiting[name]=QD.waiting[name]||[]).push(ok);
+  const s=document.createElement('script');s.src='levels/'+encodeURIComponent(name)+'.js';s.onerror=()=>bad(new Error('Missing levels/'+name+'.js'));document.body.appendChild(s);
+})}
+async function decode(b64){
+  const res=await fetch('data:application/octet-stream;base64,'+b64);
+  return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+const unitBox=new THREE.Box3(new THREE.Vector3(0,0,0),new THREE.Vector3(1,1,1)),unitSphere=new THREE.Sphere(new THREE.Vector3(.5,.5,.5),Math.sqrt(3)/2);
+async function loadLevel(name,area){
+  if(loaded[name])return;
+  await script(name);
+  const buf=await decode(QD.chunks[name]);delete QD.chunks[name];
+  const dv=new DataView(buf);const nv=dv.getUint32(0,true),nt=dv.getUint32(4,true),nw=dv.getUint32(8,true),nc=dv.getUint32(12,true);
+  const lo=[0,1,2].map(i=>dv.getFloat32(16+i*4,true)),sc=[0,1,2].map(i=>dv.getFloat32(28+i*4,true));
+  let o=40;const pos=new Uint16Array(buf,o,nv*3);o+=nv*6;o+=(4-o%4)%4;
+  const col=new Uint8Array(buf,o,nv*3);o+=nv*3;o+=(4-o%4)%4;
+  const idx=new Uint32Array(buf,o,nt*3);
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3,true));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3,true));
+  geo.setIndex(new THREE.BufferAttribute(idx,1));
+  geo.boundingBox=unitBox.clone();geo.boundingSphere=unitSphere.clone();
+  const ns=nt-nw-nc;geo.addGroup(0,ns*3,0);geo.addGroup(ns*3,nw*3,1);geo.addGroup((ns+nw)*3,nc*3,2);
+  const mesh=new THREE.Mesh(geo,[levelMat,waterMat,cloudMat]);mesh.renderOrder=1;
+  mesh.scale.set(sc[0]*65535,sc[1]*65535,sc[2]*65535);mesh.position.set(lo[0],lo[1],lo[2]);
+  areaGroups[area].add(mesh);loaded[name]=mesh;
+}
+const levelsOf=a=>AREAS[a].filter(l=>LEVELS[l]);
+const areaLoaded=a=>levelsOf(a).every(l=>loaded[l]);
+const mbOf=a=>levelsOf(a).reduce((s,l)=>s+LEVELS[l].kb,0)/1024;
+const TOTAL_MB=ANAMES.reduce((s,a)=>s+mbOf(a),0);
+function busy(t,f){if(!t){$('busy').style.display='none';return}$('busy').style.display='block';$('busy').innerHTML=`<div class="bt">${esc(t)}</div>`+(f!=null?`<div class="bar2 big"><div style="width:${Math.round(f*100)}%"></div></div><div class="bp">${Math.round(f*100)}%</div>`:'')}
+const queue=[];
+let levelFiles=0;   // hosted build: level geometry comes only from files the viewer picks
+function want(a,front){if(areaLoaded(a)||(QD_WEB&&!levelFiles))return Promise.resolve();
+  let q=queue.find(x=>x.a===a);if(!q){q={a};q.p=new Promise(r=>q.r=r);front?queue.unshift(q):queue.push(q)}else if(front){queue.splice(queue.indexOf(q),1);queue.unshift(q)}
+  pump();return q.p}
+async function pump(){
+  if(loading)return;
+  while(queue.length){const q=queue.shift();loading=q.a;
+    try{const ls=levelsOf(q.a);for(let i=0;i<ls.length;i++){showLoad(q.a,i,ls.length);await loadLevel(ls[i],q.a)}}
+    catch(e){$('err').textContent=e.message}
+    q.r();renderMapTab();}
+  loading=null;busy('');renderMapTab();
+}
+function showLoad(a,i,n){
+  const doneMB=ANAMES.filter(areaLoaded).reduce((s,x)=>s+mbOf(x),0);
+  busy(`Loading ${a} (${i+1}/${n})`,doneMB/TOTAL_MB);
+}
+function loadAll(first){const order=[...ANAMES];if(first){order.splice(order.indexOf(first),1);order.unshift(first)}order.filter(areaOn).forEach(a=>want(a))}
+
+// ---------- camera ----------
+let yaw=0,pitch=-0.3,speed=15,fly=null;const keys={};
+const look=()=>cam.rotation.set(pitch,yaw,0,'YXZ');
+function areaFrame(a){
+  const pts=E.filter(e=>e.a===a&&e.c!=='coins'&&e.c!=='consumable').map(e=>e.p);
+  const q=(arr,f)=>{const s=[...arr].sort((x,y)=>x-y);return s[Math.floor((s.length-1)*f)]};
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),zs=pts.map(p=>p.z);
+  const lo=[q(xs,.05),q(ys,.05),q(zs,.05)],hi=[q(xs,.95),q(ys,.95),q(zs,.95)];
+  return {c:new THREE.Vector3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2),size:Math.max(140,hi[0]-lo[0],hi[2]-lo[2])*1.05};
+}
+function overview(a,instant){const {c,size}=areaFrame(a);const to=new THREE.Vector3(c.x,c.y+size*0.55,c.z+size*0.8);
+  const d=c.clone().sub(to);const ty=Math.atan2(-d.x,-d.z),tp=Math.atan2(d.y,Math.hypot(d.x,d.z));
+  if(instant){cam.position.copy(to);yaw=ty;pitch=tp;fly=null;look()}else fly={from:cam.position.clone(),to,t:0,yaw:ty,pitch:tp,y0:yaw,p0:pitch}}
+function flyTo(target,dist=9){
+  const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  const end=target.clone().add(dir.multiplyScalar(dist)).add(new THREE.Vector3(0,dist*0.5,0));
+  const d=target.clone().sub(end);
+  fly={from:cam.position.clone(),to:end,t:0,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z)),y0:yaw,p0:pitch};
+  fly.dur=Math.min(2.2,0.8+cam.position.distanceTo(end)/900);
+}
+const cv=renderer.domElement;let drag=null,down=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};down={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.classList.add('look');$('tip').style.display='none'});
+cv.addEventListener('pointermove',e=>{
+  if(!drag){hoverAt(e.clientX,e.clientY);return}
+  yaw-=(e.clientX-drag.x)*0.004;pitch=Math.max(-1.55,Math.min(1.55,pitch-(e.clientY-drag.y)*0.004));drag={x:e.clientX,y:e.clientY};fly=null;look()});
+cv.addEventListener('pointerup',e=>{drag=null;cv.classList.remove('look');
+  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5){const h=pick(e.clientX,e.clientY);select(h,false)}down=null});
+cv.addEventListener('pointerleave',()=>{$('tip').style.display='none'});
+cv.addEventListener('wheel',e=>{e.preventDefault();speed=Math.max(1,Math.min(500,speed*(e.deltaY<0?1.2:1/1.2)));$('spd').textContent=Math.round(speed)+' m/s'},{passive:false});
+addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if(typing){if(e.key==='Escape')e.target.blur();return}
+  if(e.key==='/'){e.preventDefault();setDrawer(false);setMin(false);setTimeout(()=>$('q').focus(),170);return}
+  if(e.code==='KeyM'){setDrawer(!drawerOpen());return}
+  if(e.code==='KeyR'){quickLoad(true);return}
+  if(e.code==='KeyT'||e.code==='KeyH'){setDrawer(false);toggleMin();return}
+  if(e.code==='KeyF'&&sel){flyTo(sel.p);return}
+  if(e.key==='Escape'){if(document.querySelector('.pop.open'))for(const x of document.querySelectorAll('.pop'))x.classList.remove('open');else if(drawerOpen())setDrawer(false);else if(!document.body.classList.contains('min'))setMin(true);else select(null);return}
+  keys[e.code]=true;if(/Space|Arrow/.test(e.code))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+$('spd').textContent=speed+' m/s';
+
+// ---------- picking ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(x,y){
+  ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+  const meshes=[];for(const k in MK){if(MK[k].lm.count)meshes.push(MK[k].lm);if(MK[k].gm.count)meshes.push(MK[k].gm)}
+  const hit=ray.intersectObjects(meshes,false)[0];if(!hit)return null;
+  for(const k in MK){const o=MK[k];if(hit.object===o.lm)return o.L[hit.instanceId];if(hit.object===o.gm)return o.G[hit.instanceId]}
+  return null;
+}
+let hoverPending=null;
+function hoverAt(x,y){if(hoverPending)return;hoverPending=requestAnimationFrame(()=>{hoverPending=null;
+  const e=pick(x,y),t=$('tip');cv.classList.toggle('hover',!!e);
+  if(!e){t.style.display='none';return}
+  const s=statusText(e);
+  t.innerHTML=`<b>${esc(title(e))}</b><span>${esc(CAT[e.c].label)}${s?' · '+esc(s):''}</span>`;
+  t.style.display='block';t.style.left=Math.min(innerWidth-290,x+16)+'px';t.style.top=(y+14)+'px';
+})}
+const title=e=>e.c==='skull'?`Silver skull #${e.no}`:e.n;
+
+// ---------- selection card ----------
+function nearestSave(e){let b=null,d=1e9;for(const s of SAVES){if(s.a!==e.a)continue;const x=s.p.distanceTo(e.p);if(x<d){d=x;b=s}}
+  if(!b)for(const s of SAVES){const x=s.p.distanceTo(e.p);if(x<d){d=x;b=s}}
+  return b&&{n:b.n,d:Math.round(d),dz:Math.round(e.p.y-b.p.y)}}
+const near=e=>{const s=nearestSave(e);return s&&e.c!=='save'?`${s.d} m from ${s.n}${Math.abs(s.dz)<3?'':', '+Math.abs(s.dz)+' m '+(s.dz>0?'higher':'lower')}`:''};
+function select(e,go){
+  sel=e;const c=$('card');
+  if(!e){c.style.display='none';selRing.visible=false;markCurrent();return}
+  const cat=CAT[e.c],s=statusText(e);
+  c.style.setProperty('--c',cat.c);
+  let extra='';
+  if(e.c==='chest'&&e.has.length)extra+=`<p>Inside: <b>${e.has.map(esc).join(', ')}</b></p>`;
+  if(e.inside)extra+=`<p>Inside a chest${chestByG.get(e.inside)?' ('+(st.got.has(e.inside)?'opened':'not opened')+')':''}.</p>`;
+  const n=near(e);
+  c.innerHTML=`<button class="icon x" type="button" aria-label="Close" id="cx"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="k"><i></i>${esc(cat.label)}</div><h3>${esc(title(e))}</h3>
+    ${s?`<span class="st ${got(e)?'got':''}">${esc(s)}</span>`:''}
+    <p><b>${esc(e.a)}</b>${n?' · '+esc(n):''}</p>${extra}
+    <div class="acts"><button class="btn sm go" type="button" id="cfly">Fly here</button><button class="btn sm" type="button" id="ccopy">Copy position</button></div>`;
+  c.style.display='block';
+  $('cx').onclick=()=>select(null);$('cfly').onclick=()=>flyTo(e.p);
+  $('ccopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(`${e.x}, ${e.y}, ${e.z}`);$('ccopy').textContent='Copied (UE x, y, z)'};
+  if(go){if(!areaOn(e.a)){ui.hidden=ui.hidden.filter(a=>a!==e.a);saveUI();rebuildMarkers();renderMapTab()}want(e.a,true);flyTo(e.p)}
+  markCurrent();
+}
+function markCurrent(){for(const b of $('cols').querySelectorAll('.it'))b.setAttribute('aria-current',String(!!sel&&+b.dataset.i===sel.i));}
+
+// ---------- labels ----------
+const lblBox=$('labels'),lblPool=[];
+const _v=new THREE.Vector3();
+function labels(){
+  const items=[];
+  if(ui.labels){
+    const cand=[];
+    for(const k in MK){const o=MK[k];for(const e of o.L){const d=cam.position.distanceTo(e.p);
+      if(d<(tracked(e)?90:60))cand.push([d,e])}}
+    cand.sort((a,b)=>a[0]-b[0]);
+    for(const [d,e] of cand.slice(0,40))items.push([e,'tag',title(e),d]);
+  }
+  if(sel&&visible(sel))items.push([sel,'tag sel',title(sel),0]);
+  if(you.visible)items.push([{p:you.position,c:'you'},'tag you','You',0]);
+  let i=0;
+  for(const [e,cls,txt,d] of items){
+    const s=e.c==='you'?1:mscale(d);
+    _v.copy(e.p);_v.y+=e.c==='you'?1.3:1.3*s+0.4;_v.project(cam);
+    if(_v.z>1||Math.abs(_v.x)>1.05||Math.abs(_v.y)>1.05)continue;
+    let el=lblPool[i];if(!el){el=document.createElement('div');lblBox.appendChild(el);lblPool.push(el)}
+    el.className=cls;el.textContent=txt;el.style.display='';el.style.setProperty('--c',CAT[e.c]?CAT[e.c].c:'#fff35c');
+    el.style.left=((_v.x+1)/2*innerWidth)+'px';el.style.top=((1-_v.y)/2*innerHeight)+'px';i++;
+  }
+  for(;i<lblPool.length;i++)lblPool[i].style.display='none';
+}
+
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(fly){fly.t=Math.min(1,fly.t+dt/(fly.dur||1.2));const k=fly.t<.5?2*fly.t*fly.t:1-(-2*fly.t+2)**2/2;
+    cam.position.lerpVectors(fly.from,fly.to,k);
+    let dy=fly.yaw-fly.y0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw=fly.y0+dy*k;pitch=fly.p0+(fly.pitch-fly.p0)*k;look();if(fly.t>=1)fly=null}
+  const f=(keys.ShiftLeft||keys.ShiftRight?4:1)*speed*dt;
+  const fwd=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const mv=new THREE.Vector3();
+  if(keys.KeyW||keys.ArrowUp)mv.add(fwd);if(keys.KeyS||keys.ArrowDown)mv.sub(fwd);
+  if(keys.KeyD)mv.add(right);if(keys.KeyA)mv.sub(right);
+  // arrow keys turn, like the game (RotateLeft/RotateRight on Left/Right)
+  const turn=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0);if(turn){fly=null;yaw+=turn*1.9*dt;look()}
+  if(keys.Space||keys.KeyE)mv.y+=1;if(keys.KeyQ||keys.KeyC)mv.y-=1;
+  if(mv.lengthSq()){fly=null;cam.position.addScaledVector(mv.normalize(),f)}
+  updateMarkers(now);
+  if(sel&&visible(sel)){const s=mscale(cam.position.distanceTo(sel.p));selRing.visible=true;selRing.position.copy(sel.p);selRing.position.y+=0.1;selRing.scale.setScalar(s*(1.1+0.15*Math.sin(now/250)));selRing.material.color.set(CAT[sel.c].c)}else selRing.visible=false;
+  renderer.render(scene,cam);drawCompass();labels();
+  requestAnimationFrame(frame);
+}
+
+// ---------- save loading ----------
+// browsers cannot point a file dialog at a folder, so put the save folder's path on the clipboard:
+// in the dialog, Ctrl+V into the file-name box and Enter jumps straight there
+const SAVE_DIR=String.raw`%LOCALAPPDATA%\QueensDomain\Saved\SaveGames`;
+let toastT;function toast(h,ms=9000){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function pickSave(){
+  const go=()=>$('file').click();
+  try{navigator.clipboard.writeText(SAVE_DIR).then(()=>toast('Save folder path copied. In the file window press <b>Ctrl+V</b> then <b>Enter</b> to jump to it, then pick <code>World0_Suspend_0.sav</code> (or <code>World0.sav</code>) inside your numbered folder.'),()=>toast('Your saves are in <code>'+SAVE_DIR+'</code>: paste that into the file window\'s name box.'))}catch(e){}
+  go()}
+$('pick').addEventListener('click',()=>{if(typeof dirH!=='undefined'&&dirH)quickLoad(true);else pickSave()});
+async function readFile(f,via){$('err').textContent='';
+  try{const s=QDSave.parseSave(await f.arrayBuffer(),ALLG);
+    s.src=f.name+', saved '+new Date(f.lastModified).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(via?' · '+via:'');
+    setSave(s);try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(_){}
+    refresh();}catch(err){$('err').textContent=err.message}}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)});
+addEventListener('dragover',e=>e.preventDefault());
+async function readLevels(files){let n=0;busy('Reading level files…');
+  for(const f of files){if(!/\.js$/i.test(f.name))continue;const t=await f.text();const m=/QD\.chunk\("([^"]+)","([A-Za-z0-9+\/=]+)"\)/.exec(t);if(m&&LEVELS[m[1]]){QD.chunk(m[1],m[2]);n++}}
+  busy('');if(!n){$('err').textContent='No level files found there: pick the "levels" folder.';return}
+  levelFiles=n;loadAll(youArea()||undefined);refresh();renderMapTab()}
+$('lvIn').addEventListener('change',e=>{if(e.target.files.length)readLevels([...e.target.files]);e.target.value=''});
+addEventListener('drop',e=>{e.preventDefault();const fs=[...e.dataTransfer.files];if(fs.some(f=>/\.js$/i.test(f.name)))readLevels(fs);else if(fs[0])readFile(fs[0])});
+
+// ---------- dock ----------
+function counts(filter=()=>true){const r={};for(const c of CATS)r[c.k]={t:0,g:0,l:0,n:0};
+  for(const e of E){if(!filter(e))continue;const o=r[e.c];o.n++;if(tracked(e)){o.t++;if(st.got.has(e.g))o.g++;else o.l++}}return r}
+const MINOR=['coins','consumable','food'];
+function renderStats(){
+  const c=counts();let t=0,g=0;for(const k in c)if(!MINOR.includes(k)){t+=c[k].t;g+=c[k].g}
+  $('stats').innerHTML=`<div class="hot"><b>${t-g}</b><span>left to find</span></div><div><b>${t?Math.floor(g/t*100):0}%</b><span>complete</span></div>`;
+  $('src').textContent=st.src||'No save loaded';$('src').title=st.src;
+}
+function renderCats(){
+  const c=counts(),allOn=CATS.every(k=>ui.cats[k.k]);
+  $('cats').innerHTML=`<button class="chip all" type="button" id="catAll">${allOn?'Defaults':'Show all kinds'}</button>`+CATS.map(k=>{const o=c[k.k],on=ui.cats[k.k];
+    return `<button class="chip ${k.track&&!o.l?'done':''}" type="button" data-k="${k.k}" aria-pressed="${on}" style="--c:${k.c}" title="${k.track?`${o.g} of ${o.t} done`:`${o.n} on the map`}"><i></i>${esc(k.label)}<em>${k.track?(o.l?o.l+' left':'✓'):o.n}</em>${k.track?`<u style="width:${o.t?o.g/o.t*100:0}%"></u>`:''}</button>`}).join('');
+}
+const LIMIT=300,corder=Object.fromEntries(CATS.map((c,i)=>[c.k,i]));
+function renderCols(){
+  const q=query.trim().toLowerCase();
+  const match=e=>!q||title(e).toLowerCase().includes(q)||CAT[e.c].label.toLowerCase().includes(q)||e.has.some(h=>h.toLowerCase().includes(q));
+  const ya=youArea(),scroll=$('cols').scrollLeft,inner={};
+  for(const el of $('cols').querySelectorAll('.cl'))inner[el.dataset.a]=el.scrollTop;
+  const loadedN=ANAMES.filter(areaLoaded).length,doneMB=ANAMES.filter(areaLoaded).reduce((s,x)=>s+mbOf(x),0);
+  let html=`<div class="col world"><div class="n">World</div>
+    <div>${loadedN===ANAMES.length?`All ${ANAMES.length} areas loaded (${TOTAL_MB.toFixed(0)} MB).`:`${loadedN} of ${ANAMES.length} areas loaded${loading?`, loading ${esc(loading)}…`:'.'}`}</div>
+    ${loadedN<ANAMES.length?`<div class="bar2"><div style="width:${doneMB/TOTAL_MB*100}%"></div></div>${loading?'':QD_WEB&&!levelFiles?`<button class="btn sm" type="button" data-levels>Load level files…</button>`:`<button class="btn sm" type="button" data-loadall>Load every area</button>`}`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-show="all">Show all</button><button class="btn sm" type="button" data-show="none">Hide all</button></div>
+    <div>Untick an area to hide it, so you can see into the ones it overlaps. <b style="color:var(--ink)">Go</b> flies over an area.</div></div>`;
+  for(const a of ANAMES){
+    const on=areaOn(a),ld=areaLoaded(a);
+    const rows=E.filter(e=>e.a===a&&ui.cats[e.c]&&(ui.showGot||!got(e))&&match(e));
+    rows.sort((x,y)=>got(x)-got(y)||corder[x.c]-corder[y.c]||(x.no||0)-(y.no||0)||x.n.localeCompare(y.n));
+    const lf=E.filter(e=>e.a===a&&left(e)&&ui.cats[e.c]);
+    const byK={};for(const e of lf)byK[e.c]=(byK[e.c]||0)+1;
+    const tot=E.filter(e=>e.a===a&&tracked(e)&&!MINOR.includes(e.c)),gt=tot.filter(got).length;
+    const summary=CATS.filter(k=>byK[k.k]).slice(0,4).map(k=>`<span style="color:${k.c}">${byK[k.k]} ${esc(k.label.toLowerCase())}</span>`).join('');
+    let list='';
+    for(const e of rows.slice(0,LIMIT)){const k=CAT[e.c],s=statusText(e);
+      let d=e.c==='chest'&&e.has.length?'Has '+e.has.join(', '):e.inside?'In a chest':near(e);
+      if(got(e))d=s+(d?' · '+d:'');
+      list+=`<button class="it ${got(e)?'got':''}" type="button" data-i="${e.i}" style="--c:${k.c}" aria-current="${sel===e}" title="${esc(k.label)}"><i></i><span class="n">${esc(title(e))}</span><span class="d">${esc(d)}</span></button>`}
+    if(rows.length>LIMIT)list+=`<div class="more">First ${LIMIT} of ${rows.length}; search to narrow down.</div>`;
+    if(!rows.length)list=`<div class="empty">${q?'No matches here.':'Nothing left here in the kinds shown.'}</div>`;
+    html+=`<div class="col ${on?'':'off'} ${a===ya?'here':''}">
+      <div class="ch"><input type="checkbox" data-a="${esc(a)}" ${on?'checked':''} aria-label="Show ${esc(a)}" title="Show or hide this area">
+        <div class="n" title="${esc(a)}">${esc(a)}${a===ya?'<span class="you">YOU</span>':''}</div>
+        <button class="btn sm" type="button" data-go="${esc(a)}">Go</button>
+        <div class="c">${lf.length?`<em>${lf.length} left</em>`:'<span>all found</span>'}<span>${ld?`${gt}/${tot.length} key things`:loading===a?'loading…':mbOf(a).toFixed(0)+' MB, not loaded'}</span></div>
+        <div class="dots" title="${gt} of ${tot.length} key things done"><span style="--c:var(--skull);width:${tot.length?gt/tot.length*100:0}%"></span></div>
+        ${summary?`<div class="c" style="margin-top:4px">${summary}</div>`:''}
+      </div><div class="cl" data-a="${esc(a)}">${list}</div></div>`;
+  }
+  $('cols').innerHTML=html;$('cols').scrollLeft=scroll;
+  for(const el of $('cols').querySelectorAll('.cl'))if(inner[el.dataset.a])el.scrollTop=inner[el.dataset.a];
+}
+const renderMapTab=()=>renderCols();
+function refresh(){rebuildMarkers();renderStats();renderCats();renderCols();if(drawerOpen())renderDrawer();if(sel)select(sel);
+  if(st.pos){you.position.copy(V(...st.pos));you.visible=true}else you.visible=false}
+
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.id==='catAll'){const allOn=CATS.every(c=>ui.cats[c.k]);for(const c of CATS)ui.cats[c.k]=allOn?!!c.on:true}
+  else ui.cats[b.dataset.k]=!ui.cats[b.dataset.k];
+  saveUI();refresh()});
+$('showGot').checked=ui.showGot;$('showGot').addEventListener('change',e=>{ui.showGot=e.target.checked;$('dGot').checked=ui.showGot;saveUI();refresh()});
+$('q').addEventListener('input',e=>{query=e.target.value;renderCols();
+  if(query.trim()){const c=$('cols').querySelector('.col:not(.world) .it');if(c)c.closest('.col').scrollIntoView({inline:'nearest',block:'nearest'})}});
+$('cols').addEventListener('click',e=>{
+  const it=e.target.closest('.it');if(it){setMin(true);select(E[+it.dataset.i],true);return}
+  const go=e.target.closest('[data-go]');if(go){flyArea(go.dataset.go);return}
+  const sh=e.target.closest('[data-show]');if(sh){ui.hidden=sh.dataset.show==='all'?[]:[...ANAMES];saveUI();applyAreas();if(!ui.hidden.length)loadAll();refresh();return}
+  if(e.target.closest('[data-levels]')){$('lvIn').click();return}
+  if(e.target.closest('[data-loadall]')){ui.hidden=[];saveUI();applyAreas();loadAll();refresh()}
+});
+$('cols').addEventListener('change',e=>{const a=e.target.dataset.a;if(!a)return;
+  ui.hidden=e.target.checked?ui.hidden.filter(x=>x!==a):[...ui.hidden,a];saveUI();applyAreas();if(e.target.checked)want(a,true);refresh()});
+function applyAreas(){for(const a of ANAMES)areaGroups[a].visible=areaOn(a)}
+const layer=(id,key,fn)=>{$(id).checked=ui[key];fn();$(id).addEventListener('change',e=>{ui[key]=e.target.checked;saveUI();fn()})};
+layer('lyWater','water',()=>waterMat.visible=ui.water);
+layer('lyCloud','cloud',()=>cloudMat.visible=ui.cloud);
+layer('lyFog','fog',()=>scene.fog=ui.fog?fog:null);
+layer('lyBeams','beams',()=>rebuildMarkers());
+layer('lyLabels','labels',()=>{});
+layer('lyXray','xray',()=>rebuildMarkers());
+// popovers open just above their button
+function pop(id,btn){const p=$(id),open=!p.classList.contains('open');for(const x of document.querySelectorAll('.pop'))x.classList.remove('open');
+  if(!open)return;p.classList.add('open');const r=$(btn).getBoundingClientRect();
+  if($(btn).closest('#drawer')){p.style.left=(r.left)+'px';p.style.top=Math.max(12,r.top-p.offsetHeight-10)+'px';return}
+  p.style.left=Math.max(12,Math.min(innerWidth-p.offsetWidth-12,r.right-p.offsetWidth))+'px';p.style.top=(r.bottom+10)+'px'}
+$('bHelp').addEventListener('click',()=>pop('pHelp','bHelp'));
+addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#bHelp,#dHelp'))for(const x of document.querySelectorAll('.pop'))x.classList.remove('open')});
+function setMin(m){document.body.classList.toggle('min',m);ui.min=m;saveUI();
+
+  if(m)for(const x of document.querySelectorAll('.pop'))x.classList.remove('open');resize()}
+function toggleMin(){setMin(!document.body.classList.contains('min'))}
+$('bMin').addEventListener('click',e=>{e.stopPropagation();toggleMin()});
+// ---------- menu drawer ----------
+function setDrawer(o){document.body.classList.toggle('drawer',o);$('burger').setAttribute('aria-expanded',String(o));
+  if(!o)for(const x of document.querySelectorAll('.pop'))x.classList.remove('open');if(o)renderDrawer()}
+const drawerOpen=()=>document.body.classList.contains('drawer');
+$('burger').addEventListener('click',()=>setDrawer(!drawerOpen()));
+$('dTracker').addEventListener('click',()=>{setDrawer(false);setMin(false)});
+$('dSave').addEventListener('click',pickSave);
+// ---------- quick reload: remember the save folder (File System Access API, Chrome and Edge) ----------
+const canLink='showDirectoryPicker' in window&&window.top===window;
+function idb(mode,fn){return new Promise((ok,bad)=>{const r=indexedDB.open('qd-tracker',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>bad(r.error);
+  r.onsuccess=()=>{const tx=r.result.transaction('h',mode),q=fn(tx.objectStore('h'));tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>bad(tx.error)}})}
+let dirH=null,lastStamp=0,needPerm=false;
+async function newestSave(dir){let best=null;
+  async function scan(d,depth){for await(const [n,h] of d.entries()){
+    if(h.kind==='file'&&/^World0(_Suspend_0)?\.sav$/i.test(n)){const f=await h.getFile();if(!best||f.lastModified>best.lastModified)best=f}
+    else if(h.kind==='directory'&&depth<3&&!/^Challenges/i.test(n))await scan(h,depth+1)}}
+  await scan(dir,0);return best}
+async function quickLoad(interactive){
+  if(!dirH)return;
+  try{let perm=await dirH.queryPermission({mode:'read'});
+    if(perm!=='granted'){if(!interactive){needPerm=true;linkUI();return}perm=await dirH.requestPermission({mode:'read'})}
+    if(perm!=='granted'){needPerm=true;linkUI();return}
+    needPerm=false;const f=await newestSave(dirH);
+    if(!f){$('err').textContent='No World0.sav in the linked folder. Link the SaveGames folder again.';linkUI();return}
+    if(f.lastModified!==lastStamp||interactive){lastStamp=f.lastModified;await readFile(f,'auto-reload on')}
+  }catch(e){$('err').textContent='Could not read the linked folder: '+e.message}
+  linkUI()}
+async function linkFolder(){
+  try{await navigator.clipboard.writeText(SAVE_DIR);toast('Save folder path copied. In the folder window press <b>Ctrl+V</b>, <b>Enter</b>, then <b>Select folder</b>.')}catch(e){}
+  try{dirH=await showDirectoryPicker({id:'qd-saves',mode:'read'});await idb('readwrite',o=>o.put(dirH,'dir'));lastStamp=0;await quickLoad(true)}
+  catch(e){if(e.name!=='AbortError')$('err').textContent=e.message}}
+function linkUI(){
+  $('dQuick').hidden=!dirH;$('dLink').hidden=!canLink;
+  $('dLink').textContent=dirH?'Link a different save folder':'Link save folder (quick reload)';
+  $('dQuick').firstChild.textContent=needPerm?'Allow and reload save ':'Reload save ';
+  $('pick').textContent=dirH?'Reload save':'Load save';$('pick').title=dirH?'Read the newest save from your linked folder (R)':'Load a save file'}
+$('dQuick').addEventListener('click',()=>quickLoad(true));
+$('dLink').addEventListener('click',linkFolder);
+addEventListener('focus',()=>quickLoad(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)quickLoad(false)});
+if(canLink)idb('readonly',o=>o.get('dir')).then(h=>{dirH=h||null;linkUI();quickLoad(false)}).catch(()=>linkUI());else linkUI();
+
+$('dHelp').addEventListener('click',()=>pop('pHelp','dHelp'));
+$('dGot').addEventListener('change',e=>{ui.showGot=e.target.checked;$('showGot').checked=ui.showGot;saveUI();refresh()});
+$('dAll').addEventListener('click',()=>{const allOn=CATS.every(c=>ui.cats[c.k]);for(const c of CATS)ui.cats[c.k]=allOn?!!c.on:true;saveUI();refresh()});
+cv.addEventListener('pointerdown',()=>{if(drawerOpen())setDrawer(false)});
+function flyArea(a){if(!areaOn(a)){ui.hidden=ui.hidden.filter(x=>x!==a);saveUI();applyAreas();refresh()}want(a,true);setDrawer(false);setMin(true);overview(a)}
+function renderDrawer(){
+  const c=counts();let t=0,g=0;for(const k in c)if(!MINOR.includes(k)){t+=c[k].t;g+=c[k].g}
+  const pc=t?g/t:0,R=37,C=2*Math.PI*R;
+  $('dHero').innerHTML=`<div class="ring"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="${R}" fill="none" stroke="#262c31" stroke-width="8"/><circle cx="43" cy="43" r="${R}" fill="none" stroke="var(--skull)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><b>${Math.floor(pc*100)}%</b></div>
+    <div><div class="big">${t-g}</div><div class="sub">things left to find, out of ${t} weapons, treasures, keys, chests and more</div><div class="src" title="${esc(st.src)}">${st.src?esc(st.src):'No save loaded: everything shows as not found'}</div></div>`;
+  const ya=youArea();
+  let h=st.pos?`<button class="fly me" type="button" data-me><span class="n">Where you are<span class="badge">YOU</span></span><span class="l">${esc(ya||'')}</span></button>`:'';
+  for(const a of ANAMES){const tot=E.filter(e=>e.a===a&&tracked(e)&&!MINOR.includes(e.c)),gt=tot.filter(got).length,l=tot.length-gt;
+    h+=`<button class="fly ${areaOn(a)?'':'off'}" type="button" data-fly="${esc(a)}"><span class="n">${esc(a)}${a===ya?'<span class="badge">YOU</span>':''}</span><span class="l ${l?'':'done'}">${l?l+' left':'all done'}</span><span class="pb"><i style="width:${tot.length?gt/tot.length*100:0}%"></i></span></button>`}
+  $('dAreas').innerHTML=h;
+  $('dKinds').innerHTML=CATS.map(k=>{const o=c[k.k];return `<button class="kt" type="button" data-k="${k.k}" aria-pressed="${ui.cats[k.k]}" style="--c:${k.c}" title="${k.track?`${o.g} of ${o.t} done`:`${o.n} on the map`}"><i></i><span>${esc(k.label)}</span><em>${k.track?(o.l?o.l:'✓'):o.n}</em></button>`}).join('');
+  $('dAll').textContent=CATS.every(k=>ui.cats[k.k])?'Defaults':'Show all';
+  $('dGot').checked=ui.showGot;$('dWeb').hidden=!(QD_WEB&&!levelFiles);
+}
+$('dWeb').addEventListener('click',e=>{if(e.target.closest('[data-levels]'))$('lvIn').click()});
+$('dAreas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fly){flyArea(b.dataset.fly);return}
+  if('me' in b.dataset&&st.pos){setDrawer(false);setMin(true);flyTo(V(...st.pos),20)}});
+$('dKinds').addEventListener('click',e=>{const b=e.target.closest('.kt');if(!b)return;ui.cats[b.dataset.k]=!ui.cats[b.dataset.k];saveUI();refresh()});
+$('q').addEventListener('focus',()=>setMin(false));
+const barH=()=>document.documentElement.style.setProperty('--barh',$('dock').querySelector('.bar').offsetHeight+'px');
+new ResizeObserver(()=>{barH();resize()}).observe($('dock'));
+
+
+// ---------- start ----------
+const youArea=()=>{if(!st.pos)return null;const p=V(...st.pos);let b=null,d=1e9;for(const e of E){const k=e.p.distanceTo(p);if(k<d){d=k;b=e}}return b&&b.a};
+barH();setMin(ui.min!==false);applyAreas();refresh();look();
+(()=>{
+  // URL options: ?area=Name&view=x,y,z,yawDeg,pitchDeg&panel=0&all=0&water=0&clouds=0&sel=<guid>
+  const q=new URLSearchParams(location.search);
+  if(q.get('panel')==='0')setMin(true);
+  if(q.get('panel')==='1')setMin(false);
+  if(q.get('menu')==='1')setDrawer(true);
+  if(q.get('water')==='0'){ui.water=false;$('lyWater').checked=false;waterMat.visible=false}
+  if(q.get('clouds')==='0'){ui.cloud=false;$('lyCloud').checked=false;cloudMat.visible=false}
+  let first=q.get('area')&&AREAS[q.get('area')]?q.get('area'):youArea()||ANAMES[0];
+  if(!areaOn(first)){ui.hidden=ui.hidden.filter(a=>a!==first);applyAreas();refresh()}
+  const v=(q.get('view')||'').split(',').map(Number);
+  if(v.length===5&&v.every(Number.isFinite)){cam.position.set(v[0],v[1],v[2]);yaw=v[3]*Math.PI/180;pitch=v[4]*Math.PI/180;look()}
+  else if(!q.get('area')&&st.pos){const p=V(...st.pos);yaw=Math.PI*0.25;cam.position.set(p.x+Math.sin(yaw)*30,p.y+18,p.z+Math.cos(yaw)*30);pitch=-0.5;look()}
+  else overview(first,true);
+  if(q.get('sel')){const e=E.find(x=>x.g===q.get('sel'));if(e)select(e,false)}
+  want(first,true);
+  if(q.get('all')!=='0')loadAll(first);
+})();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
