@@ -8,5 +8,5 @@ Live at **https://queensdomaintracker.com**
 - Load a save with **Load a save file** in the menu, or (Chrome/Edge) **Link save folder** once and it reloads by itself.
 - Save folder: `%LOCALAPPDATA%\QueensDomain\Saved\SaveGames`
 
-The level geometry in levels/ comes from the game and is hosted with the developer's permission; it is not covered by any licence for this repository.
+The level geometry (levels/), compass (compass.js) and menu textures (ui.js) come from the game and are hosted with the developer's permission; it is not covered by any licence for this repository.
 Fan project, not affiliated with the developers of Queen's Domain.

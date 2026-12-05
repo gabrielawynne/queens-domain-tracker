@@ -379,6 +379,7 @@ input.tg::after{border-radius:0}
 @media (max-width:760px){.bar h1{font-size:16px}.spd{display:none}.col{flex-basis:78vw}}
 @media (prefers-reduced-motion:reduce){#dock{transition:none}}
 </style>
+<script src="ui.js"></script>
 <script>{// menu stone: the game's own textures when ui.js is here (local copy), otherwise a drawn imitation
 const u=window.QD_UI,R=document.documentElement.style;
 if(u){R.setProperty('--marble',`linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),url("${u.frame}") 0 0/512px 512px,#6b766d`)}
@@ -475,24 +476,10 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
 <script src="skulls.js"></script>
 <script src="world.js"></script>
 <script src="save.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-<script>window.QD_WEB=true;window.QD_HOSTED_LEVELS=true;
-// stand-in compass: a low-poly stone ball with N E S W carved round its middle (drawn here, not the game's art)
-window.COMPASS=(()=>{const seg=8,rings=6,pos=[],uv=[],idx=[];
-  for(let r=0;r<=rings;r++){const ph=r/rings*Math.PI;for(let k=0;k<=seg;k++){const th=k/seg*2*Math.PI;
-    pos.push(Math.cos(th)*Math.sin(ph),Math.sin(th)*Math.sin(ph),Math.cos(ph));uv.push(1-k/seg,r/rings)}}
-  for(let r=0;r<rings;r++)for(let k=0;k<seg;k++){const a=r*(seg+1)+k,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1)}
-  const c=document.createElement('canvas');c.width=128;c.height=64;
-  const draw=()=>{const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#8d9084');g.addColorStop(.5,'#b9b8a6');g.addColorStop(1,'#6d6f66');
-    x.fillStyle=g;x.fillRect(0,0,128,64);for(let i=0;i<260;i++){x.fillStyle=`rgba(${Math.random()<.5?'40,42,38':'230,228,210'},${Math.random()*.25})`;x.fillRect(Math.random()*128|0,Math.random()*64|0,2,2)}
-    x.fillStyle='#3a3b35';x.fillRect(0,19,128,26);x.fillStyle='#e9e4c8';x.textAlign='center';x.textBaseline='middle';x.font='700 26px UnifrakturCook, serif';
-    ['S','E','N','W'].forEach((L,i)=>{x.fillText(L,(i*32+16+COMPASS_SHIFT)%128,33)})};
-  const COMPASS_SHIFT=16;draw();
-  const ready=(document.fonts?document.fonts.load('700 26px UnifrakturCook'):Promise.resolve()).then(draw).catch(()=>{});
-  return {pos,uv,idx,canvas:c,ready}})();
-</script>
+<script>window.QD_WEB=true;window.QD_HOSTED_LEVELS=true;</script>
 <script>window.QD_WEB=window.QD_WEB||false;window.QD={chunks:{},waiting:{},chunk(n,b){this.chunks[n]=b;(this.waiting[n]||[]).forEach(f=>f())}};</script>
 <script src="manifest.js"></script>
+<script src="compass.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
