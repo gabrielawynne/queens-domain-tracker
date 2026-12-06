@@ -714,11 +714,14 @@ function updateMarkers(now){
 
 // ---------- level chunk loading ----------
 const loaded={};let loading=null;
-function script(name){return new Promise((ok,bad)=>{
-  if(QD.chunks[name])return ok();
-  (QD.waiting[name]=QD.waiting[name]||[]).push(ok);
-  const s=document.createElement('script');s.src='levels/'+encodeURIComponent(name)+'.js';s.onerror=()=>bad(new Error('Missing levels/'+name+'.js'));document.body.appendChild(s);
-})}
+const fetching={};   // one download per level file, shared by everyone waiting for it (lets downloads run in parallel)
+function script(name){
+  if(QD.chunks[name])return Promise.resolve();
+  return fetching[name]||(fetching[name]=new Promise((ok,bad)=>{
+    (QD.waiting[name]=QD.waiting[name]||[]).push(ok);
+    const s=document.createElement('script');s.src='levels/'+encodeURIComponent(name)+'.js';
+    s.onerror=()=>{delete fetching[name];bad(new Error('Missing levels/'+name+'.js'))};document.body.appendChild(s);
+  }))}
 async function decode(b64){
   const res=await fetch('data:application/octet-stream;base64,'+b64);
   return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -727,12 +730,21 @@ const unitBox=new THREE.Box3(new THREE.Vector3(0,0,0),new THREE.Vector3(1,1,1)),
 async function loadLevel(name,area){
   if(loaded[name])return;
   await script(name);
-  const buf=await decode(QD.chunks[name]);delete QD.chunks[name];
+  const full=await decode(QD.chunks[name]);delete QD.chunks[name];
+  const v2=new Uint8Array(full,0,4).join()==='81,68,50,0';   // 'QD2\0': delta-coded chunk (see build_areas.encode_v2)
+  const buf=v2?full.slice(4):full;
   const dv=new DataView(buf);const nv=dv.getUint32(0,true),nt=dv.getUint32(4,true),nw=dv.getUint32(8,true),nc=dv.getUint32(12,true);
   const lo=[0,1,2].map(i=>dv.getFloat32(16+i*4,true)),sc=[0,1,2].map(i=>dv.getFloat32(28+i*4,true));
-  let o=40;const pos=new Uint16Array(buf,o,nv*3);o+=nv*6;o+=(4-o%4)%4;
+  let o=40,pos,idx;
+  if(v2){pos=new Uint16Array(nv*3);const b=new Uint8Array(buf,o,nv*6);
+    for(let a=0;a<3;a++){let p=0;const L=a*nv,H=(3+a)*nv;
+      for(let i=0;i<nv;i++){const z=b[L+i]|b[H+i]<<8;p=(p+((z>>>1)^-(z&1)))&65535;pos[i*3+a]=p}}
+  }else pos=new Uint16Array(buf,o,nv*3);
+  o+=nv*6;o+=(4-o%4)%4;
   const col=new Uint8Array(buf,o,nv*3);o+=nv*3;o+=(4-o%4)%4;
-  const idx=new Uint32Array(buf,o,nt*3);
+  if(v2){const z=new Uint32Array(buf,o,nt*3);idx=new Uint32Array(nt*3);let p=0;
+    for(let i=0;i<z.length;i++){const v=z[i];p+=(v>>>1)^-(v&1);idx[i]=p}
+  }else idx=new Uint32Array(buf,o,nt*3);
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3,true));
   geo.setAttribute('color',new THREE.BufferAttribute(col,3,true));
@@ -756,7 +768,10 @@ function want(a,front){if(areaLoaded(a)||(QD_WEB&&!levelFiles))return Promise.re
 async function pump(){
   if(loading)return;
   while(queue.length){const q=queue.shift();loading=q.a;
-    try{const ls=levelsOf(q.a);for(let i=0;i<ls.length;i++){showLoad(q.a,i,ls.length);await loadLevel(ls[i],q.a)}}
+    try{const ls=levelsOf(q.a).filter(l=>!loaded[l]);
+      ls.forEach(l=>script(l).catch(()=>{}));                                   // this area's files download together
+      if(queue[0])levelsOf(queue[0].a).forEach(l=>loaded[l]||script(l).catch(()=>{}));   // and the next area's in the background
+      for(let i=0;i<ls.length;i++){showLoad(q.a,i,ls.length);await loadLevel(ls[i],q.a)}}
     catch(e){$('err').textContent=e.message}
     q.r();renderMapTab();}
   loading=null;busy('');renderMapTab();
