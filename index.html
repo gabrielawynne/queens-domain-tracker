@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Queen's Domain Tracker</title>
+<title>Queen's Domain Tracker - Interactive 3D Map, 100% Checklist &amp; Silver Skull Locations</title>
+<meta name="description" content="Interactive 3D map and 100% tracker for Queen's Domain: every silver skull, chest, secret wall, Orbewa egg, weapon, treasure and key item. Load your save to see exactly what you are missing.">
+<link rel="canonical" href="https://queensdomaintracker.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Queen's Domain Tracker">
+<meta property="og:title" content="Queen's Domain Tracker - Interactive 3D Map & 100% Checklist">
+<meta property="og:description" content="Every silver skull, chest, secret wall, egg and item in Queen's Domain on a 3D map that reads your save.">
+<meta property="og:url" content="https://queensdomaintracker.com/"><meta property="og:image" content="https://queensdomaintracker.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Queen's Domain Tracker","url":"https://queensdomaintracker.com/","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"about":{"@type":"VideoGame","name":"Queen's Domain"},"description":"Interactive 3D map and 100% completion tracker for Queen's Domain: all silver skull locations, chests, secret walls, Orbewa eggs, weapons, treasures and key items, read from your save."}</script>
+<link rel="icon" href="/favicon.png">
 <link rel="icon" id="fav" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -102,6 +111,9 @@ input.tg:checked{background:var(--skull)}
 input.tg:checked::after{transform:translateX(16px);background:#0d1012}
 .df{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
 .df .btn{flex:1}
+.guides{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.guides a{display:block;padding:6px 8px;background:var(--well);color:#e3ebe6;text-decoration:none;font:600 14px "Crimson Pro",Georgia,serif;text-align:center}
+.guides a:hover{background:var(--greenh);color:#fff}
 .credit{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;font:500 13px "Crimson Pro",Georgia,serif;color:#e3ebe6;text-decoration:none;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
 .credit svg{filter:drop-shadow(0 1px 2px #000)}
 .credit b{font-weight:700;color:#fff}
@@ -427,6 +439,11 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
     <div class="hero" id="dHero"></div>
     <div id="dWeb" hidden style="margin-top:10px;font-size:13px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px">This online version shows every marker, but not the game's 3D levels. Got the <b>levels</b> folder? Load it to see the world.<br><button class="btn sm" type="button" data-levels style="margin-top:6px">Load level files…</button></div>
     <button class="btn go wide" id="dTracker" type="button">Open the full tracker <kbd>T</kbd></button>
+    <div class="sec"><h4>Guides</h4><nav class="guides" aria-label="Guides">
+      <a href="completion.html">100% checklist</a><a href="achievements.html">Achievements</a><a href="silver-skulls.html">Silver skulls</a>
+      <a href="chests.html">Chests</a><a href="secret-walls.html">Secret walls</a><a href="orbewa-eggs.html">Orbewa eggs</a>
+      <a href="weapons.html">Weapons</a><a href="accessories.html">Accessories</a><a href="treasures.html">Treasures</a>
+      <a href="energy-cells.html">Energy cells</a><a href="upgrades.html">Wind gems</a><a href="key-items.html">Key items</a></nav></div>
     <div class="sec"><h4>Fly to</h4><div class="flys" id="dAreas"></div></div>
     <div class="sec"><h4>On the map <button type="button" id="dAll">Show all</button></h4><div class="kinds" id="dKinds"></div></div>
     <div class="sec"><h4>View</h4>
@@ -814,7 +831,7 @@ function select(e,go){
     <div class="acts"><button class="btn sm go" type="button" id="cfly">Fly here</button><button class="btn sm" type="button" id="ccopy">Copy position</button></div>`;
   c.style.display='block';
   $('cx').onclick=()=>select(null);$('cfly').onclick=()=>flyTo(e.p);
-  $('ccopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(`${e.x}, ${e.y}, ${e.z}`);$('ccopy').textContent='Copied (UE x, y, z)'};
+  $('ccopy').onclick=()=>{copyText(`${e.x}, ${e.y}, ${e.z}`);$('ccopy').textContent='Copied (UE x, y, z)'};
   if(go){if(!areaOn(e.a)){ui.hidden=ui.hidden.filter(a=>a!==e.a);saveUI();rebuildMarkers();renderMapTab()}want(e.a,true);flyTo(e.p)}
   markCurrent();
 }
@@ -874,10 +891,16 @@ function frame(now){
 // in the dialog, Ctrl+V into the file-name box and Enter jumps straight there
 const SAVE_DIR=String.raw`%LOCALAPPDATA%\QueensDomain\Saved\SaveGames`;
 let toastT;function toast(h,ms=9000){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+// copy text; navigator.clipboard only exists on https pages, so fall back to the older execCommand copy
+function copyText(t){
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(()=>legacyCopy(t));return true}}catch(e){}
+  return legacyCopy(t)}
+function legacyCopy(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;opacity:0';
+  document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
 function pickSave(){
-  const go=()=>$('file').click();
-  try{navigator.clipboard.writeText(SAVE_DIR).then(()=>toast('Save folder path copied. In the file window press <b>Ctrl+V</b> then <b>Enter</b> to jump to it, then pick <code>World0_Suspend_0.sav</code> (or <code>World0.sav</code>) inside your numbered folder.'),()=>toast('Your saves are in <code>'+SAVE_DIR+'</code>: paste that into the file window\'s name box.'))}catch(e){}
-  go()}
+  if(copyText(SAVE_DIR))toast('Save folder path copied. In the file window press <b>Ctrl+V</b> then <b>Enter</b> to jump to it, then pick <code>World0_Suspend_0.sav</code> (or <code>World0.sav</code>) inside your numbered folder.');
+  else toast('Your saves are in <code>'+SAVE_DIR+'</code>: paste that into the file window\'s name box.');
+  $('file').click()}
 $('pick').addEventListener('click',()=>{if(typeof dirH!=='undefined'&&dirH)quickLoad(true);else pickSave()});
 async function readFile(f,via){$('err').textContent='';
   try{const s=QDSave.parseSave(await f.arrayBuffer(),ALLG);
@@ -1015,7 +1038,7 @@ async function quickLoad(interactive){
   }catch(e){$('err').textContent='Could not read the linked folder: '+e.message}
   linkUI()}
 async function linkFolder(){
-  try{await navigator.clipboard.writeText(SAVE_DIR);toast('Save folder path copied. In the folder window press <b>Ctrl+V</b>, <b>Enter</b>, then <b>Select folder</b>.')}catch(e){}
+  if(copyText(SAVE_DIR))toast('Save folder path copied. In the folder window press <b>Ctrl+V</b>, <b>Enter</b>, then <b>Select folder</b>.');
   try{dirH=await showDirectoryPicker({id:'qd-saves',mode:'read'});await idb('readwrite',o=>o.put(dirH,'dir'));lastStamp=0;await quickLoad(true)}
   catch(e){if(e.name!=='AbortError')$('err').textContent=e.message}}
 function linkUI(){
@@ -1069,15 +1092,16 @@ barH();setMin(ui.min!==false);applyAreas();refresh();look();
   if(q.get('menu')==='1')setDrawer(true);
   if(q.get('water')==='0'){ui.water=false;$('lyWater').checked=false;waterMat.visible=false}
   if(q.get('clouds')==='0'){ui.cloud=false;$('lyCloud').checked=false;cloudMat.visible=false}
-  let first=q.get('area')&&AREAS[q.get('area')]?q.get('area'):youArea()||ANAMES[0];
+  const selE=q.get('sel')&&E.find(x=>x.g===q.get('sel'));   // links from the guide pages: start in that item's area and fly to it
+  let first=q.get('area')&&AREAS[q.get('area')]?q.get('area'):selE?selE.a:youArea()||ANAMES[0];
   if(!areaOn(first)){ui.hidden=ui.hidden.filter(a=>a!==first);applyAreas();refresh()}
   const v=(q.get('view')||'').split(',').map(Number);
   if(v.length===5&&v.every(Number.isFinite)){cam.position.set(v[0],v[1],v[2]);yaw=v[3]*Math.PI/180;pitch=v[4]*Math.PI/180;look()}
   else if(!q.get('area')&&st.pos){const p=V(...st.pos);yaw=Math.PI*0.25;cam.position.set(p.x+Math.sin(yaw)*30,p.y+18,p.z+Math.cos(yaw)*30);pitch=-0.5;look()}
   else overview(first,true);
-  if(q.get('sel')){const e=E.find(x=>x.g===q.get('sel'));if(e)select(e,false)}
+  if(selE){if(!areaOn(selE.a)){ui.hidden=ui.hidden.filter(a=>a!==selE.a);applyAreas()}select(selE,true)}
   want(first,true);
-  if(q.get('all')!=='0'&&!window.QD_HOSTED_LEVELS)loadAll(first);   // website: other areas load when you go there (saves bandwidth)
+  if(q.get('all')!=='0')loadAll(first);
 })();
 requestAnimationFrame(frame);
 }

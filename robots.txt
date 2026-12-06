@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /levels/
+Sitemap: https://queensdomaintracker.com/sitemap.xml
