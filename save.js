@@ -39,6 +39,21 @@
     }
     return found;
   }
+  // Items the player holds: the object paths in the InventoryContents map (this is what the game counts for
+  // "Collect every Main Weapon" and the other collection challenges).
+  function inventory(b, dv) {
+    let i = findStr(b, 'InventoryContents\0'); if (i < 0) return [];
+    i += 18; i += 4 + dv.getInt32(i, true);                 // property type name
+    const size = dv.getUint32(i, true); i += 8;
+    for (let k = 0; k < 2; k++) i += 4 + dv.getInt32(i, true);   // key and value type names
+    i += 1;
+    const out = new Set(); let s = '';
+    for (let j = i, end = Math.min(b.length, i + size); j < end; j++) {
+      const c = b[j];
+      if (c === 0) { if (s.startsWith('/Game/')) out.add(s); s = '' } else if (c >= 32 && c < 127) s += String.fromCharCode(c); else s = '';
+    }
+    return [...out];
+  }
   function parseSave(buf, guids) {
     const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
     const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -48,7 +63,11 @@
     const t = findStr(b, 'SkullsTurnedIn\0');
     const turned = t >= 0 ? dv.getInt32(t + 15, true) : 0;
     const pos = (findStr(b, 'IsSuspendSave') >= 0 && readLoc(b, dv, 'SuspendLocation')) || readLoc(b, dv, 'SaveLocation');
-    return { got, turned, pos };
+    const stats = {};   // the game's own challenge counters (NamedSaveData ints)
+    for (const k of ['TotalAchievementWeapons', 'TotalAchievementThrowables', 'TotalAchievementAccessories', 'TotalAchievementTreasures', 'TotalSecretDoorsOpened', 'TotalLizerTreasures']) {
+      const i = findStr(b, k + '\0'); if (i >= 0) stats[k] = dv.getInt32(i + k.length + 1, true);
+    }
+    return { got, turned, pos, inv: inventory(b, dv), stats };
   }
   root.QDSave = { parseSave };
   if (typeof module !== 'undefined') module.exports = root.QDSave;

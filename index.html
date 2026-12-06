@@ -188,6 +188,13 @@ details.about code{font-size:12px;word-break:break-all}
 
 /* ---- popovers ---- */
 .pop{position:fixed;z-index:8;width:330px;padding:14px 16px;display:none;font-size:13.5px;color:var(--dim)}
+#pCol{width:400px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-y:auto}
+#pCol .ci{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:7px 2px;color:var(--ink);font:inherit;cursor:default}
+#pCol .ci[data-g]{cursor:pointer}#pCol .ci[data-g]:hover{background:var(--card2)}
+#pCol .ci b{font-size:14px}#pCol .ci.own b{color:var(--faint);font-weight:600}
+#pCol .ci .m{grid-row:span 2;color:var(--skull);font-weight:700}#pCol .ci.own .m{color:var(--faint)}
+#pCol .ci small{grid-column:2;font-size:12.5px;color:var(--dim)}
+#pCol .tabs{display:flex;gap:6px;margin:0 0 8px}#pCol .tabs button{flex:1}
 .pop.open{display:block}
 .pop h3{font:700 15px "Crimson Pro",Georgia,serif;color:var(--ink);margin:0 0 10px}
 .pop label{display:flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}
@@ -447,6 +454,7 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
     <button class="btn go wide" id="dTracker" type="button">Open the full tracker <kbd>T</kbd></button>
     <div class="sec"><h4>Fly to</h4><div class="flys" id="dAreas"></div></div>
     <div class="sec"><h4>On the map <button type="button" id="dAll">Show all</button></h4><div class="kinds" id="dKinds"></div></div>
+    <div class="sec"><h4>Collections</h4><div class="flys" id="dCol"></div></div>
     <div class="sec"><h4>View</h4>
       <div class="sws">
         <label class="sw"><span>Collected and opened<small>Show done things in grey</small></span><input class="tg" type="checkbox" id="dGot"></label>
@@ -463,10 +471,10 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
 <p>A free interactive 3D map of the whole world of Queen's Domain: all 12 areas, from the Isle of Neasied to the Petrified Garden. Fly around freely, click any marker to see what it is, and jump to any area from the menu.</p>
 <h2>100% completion tracker</h2>
 <p>Everything you need for a 100% run is on the map, read straight from the game's data:</p>
-<ul><li>69 silver skulls</li><li>105 chests</li><li>120 secret walls and doors</li><li>50 Orbewa eggs</li><li>43 main weapons</li><li>45 throwing weapons</li><li>17 accessories</li><li>47 treasures</li><li>62 key items (keys, books, data modules, lenses)</li><li>43 Travel Crystal and Wing Stone fragments</li><li>6 energy cells</li><li>17 upgrades (Wind Gems, the Storm Gem, food upgrades)</li></ul>
+<ul><li>69 silver skulls</li><li>105 chests</li><li>89 secret walls and doors</li><li>50 Orbewa eggs</li><li>43 main weapons</li><li>45 throwing weapons</li><li>17 accessories</li><li>47 treasures</li><li>62 key items (keys, books, data modules, lenses)</li><li>43 Travel Crystal and Wing Stone fragments</li><li>6 energy cells</li><li>17 upgrades (Wind Gems, the Storm Gem, food upgrades)</li></ul>
 <p>Load your save and the tracker hides everything you have already collected or opened, so you can see at a glance what is left in each area.</p>
 <h2>Collectables per area</h2>
-<table><tr><td>Isle of Neasied</td><td>70</td></tr><tr><td>Obmuer Temple</td><td>66</td></tr><tr><td>Tower of Knowledge</td><td>62</td></tr><tr><td>Deimpo Mausoleum</td><td>63</td></tr><tr><td>Ancient World</td><td>102</td></tr><tr><td>Siraatsu Castle</td><td>62</td></tr><tr><td>Underworld</td><td>27</td></tr><tr><td>Forgotten Dungeon</td><td>25</td></tr><tr><td>Record of Sin</td><td>40</td></tr><tr><td>Rotting Cavern</td><td>41</td></tr><tr><td>Verdant Hollow</td><td>56</td></tr><tr><td>Petrified Garden</td><td>10</td></tr></table>
+<table><tr><td>Isle of Neasied</td><td>65</td></tr><tr><td>Obmuer Temple</td><td>65</td></tr><tr><td>Tower of Knowledge</td><td>58</td></tr><tr><td>Deimpo Mausoleum</td><td>59</td></tr><tr><td>Ancient World</td><td>101</td></tr><tr><td>Siraatsu Castle</td><td>61</td></tr><tr><td>Underworld</td><td>25</td></tr><tr><td>Forgotten Dungeon</td><td>23</td></tr><tr><td>Record of Sin</td><td>39</td></tr><tr><td>Rotting Cavern</td><td>38</td></tr><tr><td>Verdant Hollow</td><td>50</td></tr><tr><td>Petrified Garden</td><td>9</td></tr></table>
 <h2>All 69 silver skull locations</h2>
 <p>Every Strange Silver Etched Skull is marked on the map. Bring them to the skull door for the challenge The Call From Beyond.</p>
 <ul><li><b>Isle of Neasied</b>: 8 (main island 5, outer isles 2, shop isle 1)</li><li><b>Obmuer Temple</b>: 5 (temple grounds 1, underground 4)</li><li><b>Tower of Knowledge</b>: 5 (tower exterior 4, basement 1)</li><li><b>Deimpo Mausoleum</b>: 5 (entrance 1, middle halls 2, dark maze 2)</li><li><b>Ancient World</b>: 15 (main area 13, drop tunnel 2)</li><li><b>Siraatsu Castle</b>: 6 (castle interior 4, castle exterior 2)</li><li><b>Underworld</b>: 4 (beneath the isle 2, beneath the tower 1, hall of darkness 1)</li><li><b>Forgotten Dungeon</b>: 4 (prison 4)</li><li><b>Record of Sin</b>: 4 (beneath the mausoleum 1, Dekanima 2, beneath the Ancient World 1)</li><li><b>Rotting Cavern</b>: 5 (swamp 5)</li><li><b>Verdant Hollow</b>: 6 (depths 6)</li><li><b>Petrified Garden</b>: 2 (garden 1, final zone 1)</li></ul>
@@ -484,6 +492,7 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
     <a class="credit" href="https://github.com/gabrielawynne" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Made by <b>gabrielawynne</b></a>
   </div>
 </aside>
+<div class="pop panel" id="pCol" role="dialog" aria-label="Collection checklist"></div>
 <div class="pop panel" id="pHelp" role="dialog" aria-label="Controls and help">
   <h3>Controls</h3>
   <div class="keys">
@@ -511,6 +520,7 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="skulls.js"></script>
 <script src="world.js"></script>
+<script src="collect.js"></script>
 <script src="save.js"></script>
 <script>window.QD_WEB=true;window.QD_HOSTED_LEVELS=true;</script>
 <script>window.QD_WEB=window.QD_WEB||false;window.QD={chunks:{},waiting:{},chunk(n,b){this.chunks[n]=b;(this.waiting[n]||[]).forEach(f=>f())}};</script>
@@ -538,6 +548,7 @@ const CATS=[
   {k:'chest',label:'Chests',c:'#e0a96d',on:1,beam:1,shape:'box',track:1},
   {k:'secret',label:'Secret walls',c:'#dfe7ee',on:1,beam:0,shape:'slab',track:1},
   {k:'egg',label:'Orbewa eggs',c:'#fff1b8',on:1,beam:0,shape:'egg',track:1},
+  {k:'door',label:'Key doors',c:'#9fb4c8',on:0,beam:0,shape:'slab',track:0},
   {k:'npc',label:'NPCs',c:'#ffb38a',on:1,beam:0,shape:'cone',track:0},
   {k:'save',label:'Save points',c:'#f0a24a',on:1,beam:0,shape:'flame',track:0},
   {k:'tp',label:'Teleporters',c:'#86a9ff',on:1,beam:0,shape:'ring',track:0},
@@ -560,7 +571,7 @@ for(const [k,n,a,x,y,z] of MARKS)E.push({c:k==='s'?'save':'tp',n,a,x,y,z,g:'',in
 E.forEach((e,i)=>e.i=i);
 const SAVES=E.filter(e=>e.c==='save');
 const chestByG=new Map(E.filter(e=>e.c==='chest').map(e=>[e.g,e]));
-const ALLG=E.map(e=>e.g).filter(Boolean);
+const ALLG=[...E.map(e=>e.g).filter(Boolean),...Object.values(typeof WALL_SWITCHES!=='undefined'?WALL_SWITCHES:{}).flatMap(w=>w[1])];
 
 // ---------- state ----------
 const UI_KEY='qd-atlas-ui',SAVE_KEY='qd-atlas-save';
@@ -569,7 +580,9 @@ try{Object.assign(ui,JSON.parse(localStorage.getItem(UI_KEY)||'{}'))}catch(e){}
 for(const c of CATS)if(!(c.k in ui.cats))ui.cats[c.k]=!!c.on;
 const saveUI=()=>{try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch(e){}};
 let st={got:new Set(),turned:0,pos:null,src:''},sel=null,query='';
-function setSave(s){st={got:new Set(s.got),turned:s.turned||0,pos:s.pos||null,src:s.src||''}}
+// walls opened by switches are saved only through their switches: count the wall once enough switches are in the save
+function withSwitches(got){if(typeof WALL_SWITCHES!=='undefined')for(const[g,[need,sw]]of Object.entries(WALL_SWITCHES))if(sw.filter(x=>got.has(x)).length>=need)got.add(g);return got}
+function setSave(s){st={got:withSwitches(new Set(s.got)),turned:s.turned||0,pos:s.pos||null,src:s.src||'',stats:s.stats||null,inv:Array.isArray(s.inv)?new Set(s.inv):null}}
 const BAKED=typeof MY_SAVE!=='undefined'?MY_SAVE:null;
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Array.isArray(s.got))setSave(s);else if(BAKED)setSave(BAKED)}catch(e){if(BAKED)setSave(BAKED)}
 
@@ -1039,7 +1052,7 @@ function pop(id,btn){const p=$(id),open=!p.classList.contains('open');for(const 
   if($(btn).closest('#drawer')){p.style.left=(r.left)+'px';p.style.top=Math.max(12,r.top-p.offsetHeight-10)+'px';return}
   p.style.left=Math.max(12,Math.min(innerWidth-p.offsetWidth-12,r.right-p.offsetWidth))+'px';p.style.top=(r.bottom+10)+'px'}
 $('bHelp').addEventListener('click',()=>pop('pHelp','bHelp'));
-addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#bHelp,#dHelp'))for(const x of document.querySelectorAll('.pop'))x.classList.remove('open')});
+addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#bHelp,#dHelp,#dCol'))for(const x of document.querySelectorAll('.pop'))x.classList.remove('open')});
 function setMin(m){document.body.classList.toggle('min',m);ui.min=m;saveUI();
 
   if(m)for(const x of document.querySelectorAll('.pop'))x.classList.remove('open');resize()}
@@ -1103,6 +1116,7 @@ function renderDrawer(){
   for(const a of ANAMES){const tot=E.filter(e=>e.a===a&&tracked(e)&&!MINOR.includes(e.c)),gt=tot.filter(got).length,l=tot.length-gt;
     h+=`<button class="fly ${areaOn(a)?'':'off'}" type="button" data-fly="${esc(a)}"><span class="n">${esc(a)}${a===ya?'<span class="badge">YOU</span>':''}</span><span class="l ${l?'':'done'}">${l?l+' left':'all done'}</span><span class="pb"><i style="width:${tot.length?gt/tot.length*100:0}%"></i></span></button>`}
   $('dAreas').innerHTML=h;
+  renderCollections();
   $('dKinds').innerHTML=CATS.map(k=>{const o=c[k.k];return `<button class="kt" type="button" data-k="${k.k}" aria-pressed="${ui.cats[k.k]}" style="--c:${k.c}" title="${k.track?`${o.g} of ${o.t} done`:`${o.n} on the map`}"><i></i><span>${esc(k.label)}</span><em>${k.track?(o.l?o.l:'✓'):o.n}</em></button>`}).join('');
   $('dAll').textContent=CATS.every(k=>ui.cats[k.k])?'Defaults':'Show all';
   $('dGot').checked=ui.showGot;$('dWeb').hidden=!(QD_WEB&&!levelFiles);
@@ -1111,6 +1125,53 @@ $('dWeb').addEventListener('click',e=>{if(e.target.closest('[data-levels]'))$('l
 $('dAreas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fly){flyArea(b.dataset.fly);return}
   if('me' in b.dataset&&st.pos){setDrawer(false);setMin(true);flyTo(V(...st.pos),20)}});
+// ---------- collections: every item the game counts for "Collect every Main Weapon / Throwing Weapon / Accessory" ----------
+const COLS=[['weapon','Main weapons'],['throwable','Throwing weapons'],['accessory','Accessories']];
+const byG=new Map(E.filter(e=>e.g).map(e=>[e.g,e]));
+const owns=o=>!!st.inv&&st.inv.has(o.p);
+let colK='weapon',colMissing=true;
+function renderCollections(){
+  $('dCol').innerHTML=COLS.map(([k,l])=>{const xs=COLLECT.filter(o=>o.k===k),n=xs.filter(owns).length,left=xs.length-n;
+    return `<button class="fly" type="button" data-col="${k}" id="dCol_${k}"><span class="n">${esc(l)}</span><span class="l ${st.inv&&!left?'done':''}">${st.inv?n+' / '+xs.length:xs.length+' to collect'}</span><span class="pb"><i style="width:${xs.length?n/xs.length*100:0}%"></i></span></button>`}).join('');
+  // achievement counters straight from the save (goals from the game's challenge data)
+  const S=st.stats;
+  if(S)$('dCol').innerHTML+=[['TotalAchievementTreasures',93,'Treasures (challenge)','Glimmering Treasures: each treasure type counts once, each Lizer treasure counts on its own, so not every treasure is needed'],['TotalSecretDoorsOpened',89,'Secret walls (challenge)','Secret walls opened, as the game counts them']].filter(([k])=>k in S).map(([k,goal,l,t])=>
+    `<div class="fly" title="${esc(t)}"><span class="n">${esc(l)}</span><span class="l ${S[k]>=goal?'done':''}">${Math.min(S[k],goal)} / ${goal}</span><span class="pb"><i style="width:${Math.min(1,S[k]/goal)*100}%"></i></span></div>`).join('');
+  if($('pCol').classList.contains('open'))renderColList();
+}
+function whereText(o){
+  const w=[];
+  for(const g of o.w||[]){const e=byG.get(g);if(e)w.push(['On the map in '+e.a,g])}
+  for(const g of o.c||[]){const e=byG.get(g);if(e)w.push(['In a chest in '+e.a,g])}
+  if(o.s)w.push([`Shop, ${o.s.price} coins${o.s.tier?' (shop level '+o.s.tier+')':''}`]);
+  if(o.e)w.push(['Evolve your '+o.e]);
+  for(const h of o.h||[])w.push([h]);
+  if(!w.length)w.push(['Not placed in the world: dropped, given or earned']);
+  return w;
+}
+function renderColList(){
+  const xs=COLLECT.filter(o=>o.k===colK),n=xs.filter(owns).length,label=COLS.find(c=>c[0]===colK)[1];
+  const list=xs.filter(o=>!(colMissing&&st.inv&&owns(o)));
+  $('pCol').innerHTML=`<h3>${esc(label)}: ${st.inv?n+' of '+xs.length:xs.length}</h3>
+    ${st.inv?'':'<p>Load your save (again) to tick off what you already have.</p>'}
+    <div class="tabs">${st.inv?`<button class="btn sm ${colMissing?'go':''}" type="button" data-miss="1">Missing (${xs.length-n})</button><button class="btn sm ${colMissing?'':'go'}" type="button" data-miss="0">All ${xs.length}</button>`:''}</div>
+    ${list.map(o=>{const w=whereText(o),g=w.find(x=>x[1]);return `<button class="ci ${owns(o)?'own':''}" type="button" ${g?`data-g="${g[1]}"`:''}><span class="m">${owns(o)?'✓':'○'}</span><b>${esc(o.n)}</b><small>${w.map(x=>esc(x[0])).join(' · ')}${g?' ›':''}</small></button>`}).join('')}
+    ${!list.length?'<p>You have them all.</p>':''}`;
+}
+function openCol(k){
+  const p=$('pCol');if(p.classList.contains('open')&&colK===k){p.classList.remove('open');return}
+  for(const x of document.querySelectorAll('.pop'))x.classList.remove('open');
+  colK=k;renderColList();p.classList.add('open');
+  const d=$('drawer').getBoundingClientRect(),wide=innerWidth>d.right+p.offsetWidth+24;
+  p.style.left=(wide?d.right+12:12)+'px';p.style.top='12px';
+}
+$('dCol').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b)openCol(b.dataset.col)});
+$('pCol').addEventListener('click',e=>{
+  const t=e.target.closest('[data-miss]');if(t){colMissing=t.dataset.miss==='1';renderColList();return}
+  const b=e.target.closest('.ci[data-g]');if(!b)return;const x=byG.get(b.dataset.g);if(!x)return;
+  $('pCol').classList.remove('open');setDrawer(false);setMin(true);
+  if(!ui.cats[x.c]){ui.cats[x.c]=true;saveUI();refresh()}
+  select(x,true)});
 $('dKinds').addEventListener('click',e=>{const b=e.target.closest('.kt');if(!b)return;ui.cats[b.dataset.k]=!ui.cats[b.dataset.k];saveUI();refresh()});
 $('q').addEventListener('focus',()=>setMin(false));
 const barH=()=>document.documentElement.style.setProperty('--barh',$('dock').querySelector('.bar').offsetHeight+'px');
