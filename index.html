@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Queen's Domain Tracker - Interactive 3D Map, 100% Checklist &amp; Silver Skull Locations</title>
-<meta name="description" content="Interactive 3D map and 100% tracker for Queen's Domain: every silver skull, chest, secret wall, Orbewa egg, weapon, treasure and key item. Load your save to see exactly what you are missing.">
+<title>Queen's Domain Map &amp; 100% Tracker - Interactive 3D Map, All Silver Skull Locations</title>
+<meta name="description" content="Queen's Domain interactive map and 100% completion tracker: all 69 silver skull locations, every chest, secret wall, Orbewa egg, weapon, treasure and achievement. Load your save to see exactly what you are missing.">
 <link rel="canonical" href="https://queensdomaintracker.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Queen's Domain Tracker">
 <meta property="og:title" content="Queen's Domain Tracker - Interactive 3D Map & 100% Checklist">
@@ -111,9 +111,15 @@ input.tg:checked{background:var(--skull)}
 input.tg:checked::after{transform:translateX(16px);background:#0d1012}
 .df{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
 .df .btn{flex:1}
-.guides{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
-.guides a{display:block;padding:6px 8px;background:var(--well);color:#e3ebe6;text-decoration:none;font:600 14px "Crimson Pro",Georgia,serif;text-align:center}
-.guides a:hover{background:var(--greenh);color:#fff}
+details.about{margin:14px 2px 4px;font:15px/1.5 "Crimson Pro",Georgia,serif;color:#dfe7e2}
+details.about summary{cursor:pointer;font:700 13px Cinzel,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#e9f0ec;padding:8px 10px;background:var(--well);list-style:none}
+details.about summary::-webkit-details-marker{display:none}
+details.about summary::after{content:" +";color:#bfe39a}details.about[open] summary::after{content:" 2"}
+details.about>div{padding:10px 10px 4px;background:var(--well);margin-top:2px}
+details.about h2{font:700 15px Cinzel,Georgia,serif;margin:14px 0 4px;color:#fff}details.about h2:first-child{margin-top:0}
+details.about p{margin:0 0 8px}details.about ul{margin:0 0 8px;padding-left:18px}details.about li{margin:2px 0}
+details.about table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px}details.about td{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.08)}details.about td+td{text-align:right}
+details.about code{font-size:12px;word-break:break-all}
 .credit{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;font:500 13px "Crimson Pro",Georgia,serif;color:#e3ebe6;text-decoration:none;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
 .credit svg{filter:drop-shadow(0 1px 2px #000)}
 .credit b{font-weight:700;color:#fff}
@@ -439,11 +445,6 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
     <div class="hero" id="dHero"></div>
     <div id="dWeb" hidden style="margin-top:10px;font-size:13px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px">This online version shows every marker, but not the game's 3D levels. Got the <b>levels</b> folder? Load it to see the world.<br><button class="btn sm" type="button" data-levels style="margin-top:6px">Load level files…</button></div>
     <button class="btn go wide" id="dTracker" type="button">Open the full tracker <kbd>T</kbd></button>
-    <div class="sec"><h4>Guides</h4><nav class="guides" aria-label="Guides">
-      <a href="completion.html">100% checklist</a><a href="achievements.html">Achievements</a><a href="silver-skulls.html">Silver skulls</a>
-      <a href="chests.html">Chests</a><a href="secret-walls.html">Secret walls</a><a href="orbewa-eggs.html">Orbewa eggs</a>
-      <a href="weapons.html">Weapons</a><a href="accessories.html">Accessories</a><a href="treasures.html">Treasures</a>
-      <a href="energy-cells.html">Energy cells</a><a href="upgrades.html">Wind gems</a><a href="key-items.html">Key items</a></nav></div>
     <div class="sec"><h4>Fly to</h4><div class="flys" id="dAreas"></div></div>
     <div class="sec"><h4>On the map <button type="button" id="dAll">Show all</button></h4><div class="kinds" id="dKinds"></div></div>
     <div class="sec"><h4>View</h4>
@@ -457,6 +458,24 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
         <label class="sw"><span>Distance fog</span><input class="tg" type="checkbox" id="lyFog" checked></label>
       </div>
     </div>
+    <!--ABOUT--><details class="about"><summary>About this map</summary><div>
+<h2>Queen's Domain interactive map</h2>
+<p>A free interactive 3D map of the whole world of Queen's Domain: all 12 areas, from the Isle of Neasied to the Petrified Garden. Fly around freely, click any marker to see what it is, and jump to any area from the menu.</p>
+<h2>100% completion tracker</h2>
+<p>Everything you need for a 100% run is on the map, read straight from the game's data:</p>
+<ul><li>69 silver skulls</li><li>104 chests</li><li>120 secret walls and doors</li><li>50 Orbewa eggs</li><li>87 weapons</li><li>19 accessories</li><li>48 treasures</li><li>102 key items (keys, books, data modules, fragments)</li><li>6 energy cells</li><li>17 upgrades (Wind Gems, the Storm Gem, food upgrades)</li></ul>
+<p>Load your save and the tracker hides everything you have already collected or opened, so you can see at a glance what is left in each area.</p>
+<h2>Collectables per area</h2>
+<table><tr><td>Isle of Neasied</td><td>67</td></tr><tr><td>Obmuer Temple</td><td>66</td></tr><tr><td>Tower of Knowledge</td><td>62</td></tr><tr><td>Deimpo Mausoleum</td><td>63</td></tr><tr><td>Ancient World</td><td>102</td></tr><tr><td>Siraatsu Castle</td><td>62</td></tr><tr><td>Underworld</td><td>27</td></tr><tr><td>Forgotten Dungeon</td><td>25</td></tr><tr><td>Record of Sin</td><td>40</td></tr><tr><td>Rotting Cavern</td><td>41</td></tr><tr><td>Verdant Hollow</td><td>56</td></tr><tr><td>Petrified Garden</td><td>11</td></tr></table>
+<h2>All 69 silver skull locations</h2>
+<p>Every Strange Silver Etched Skull is marked on the map. Bring them to the skull door for the challenge The Call From Beyond.</p>
+<ul><li><b>Isle of Neasied</b>: 8 (main island 5, outer isles 2, shop isle 1)</li><li><b>Obmuer Temple</b>: 5 (temple grounds 1, underground 4)</li><li><b>Tower of Knowledge</b>: 5 (tower exterior 4, basement 1)</li><li><b>Deimpo Mausoleum</b>: 5 (entrance 1, middle halls 2, dark maze 2)</li><li><b>Ancient World</b>: 15 (main area 13, drop tunnel 2)</li><li><b>Siraatsu Castle</b>: 6 (castle interior 4, castle exterior 2)</li><li><b>Underworld</b>: 4 (beneath the isle 2, beneath the tower 1, hall of darkness 1)</li><li><b>Forgotten Dungeon</b>: 4 (prison 4)</li><li><b>Record of Sin</b>: 4 (beneath the mausoleum 1, Dekanima 2, beneath the Ancient World 1)</li><li><b>Rotting Cavern</b>: 5 (swamp 5)</li><li><b>Verdant Hollow</b>: 6 (depths 6)</li><li><b>Petrified Garden</b>: 2 (garden 1, final zone 1)</li></ul>
+<h2>Achievements and challenges (53)</h2>
+<ul><li><b>Queen's Domain</b>: Overcome every challenge on the Isle of Neasied.</li><li><b>Ocean Walk</b>: Reach the Obmuer Temple.</li><li><b>Endless Pages</b>: Reach the Tower of Knowledge.</li><li><b>Unsealed Tomb</b>: Reach the Deimpo Mausoleum.</li><li><b>Genesis</b>: Reach the Ancient World.</li><li><b>Halls of Hatred</b>: Reach Siraatsu Castle.</li><li><b>Dark Silence</b>: Reach the Forgotten Dungeon.</li><li><b>Sacred Groves</b>: Reach the Verdant Hollow.</li><li><b>Deep Mire</b>: Reach the Rotting Cavern.</li><li><b>Sin Keeper</b>: Reach the Record of Sin.</li><li><b>Memorial Sculpture</b>: Reach the Petrified Garden.</li><li><b>Fate of the Iryupe Raiders</b>: Tell Captain Aganmi about the fate of his crew.</li><li><b>Sacred Waters</b>: Bring every Orbewa Egg to Erma, Matron of the Deep.</li><li><b>A Lifetime's Work</b>: Help Knowledge Keeper Wourha complete her research.</li><li><b>Sparkling Clean</b>: Clean up the Tower of Knowledge.</li><li><b>I'm Not Paying the Late Fee</b>: Return all of the lost books.</li><li><b>Forgotten Rooms</b>: Explore every treasure vault.</li><li><b>Birds of a Feather</b>: Bring Sixty Meal Tickets to Chef Gagi.</li><li><b>Wise Work</b>: Witness the result of Mechanical Engineer Ossi's experiment.</li><li><b>Let's Make a Deal</b>: Spend one thousand Ancient Coins at Umbada's Trading Outpost.</li><li><b>Living Stone</b>: Wake the Petrified Garden.</li><li><b>A Fine Collection</b>: Bring every duck figurine to Umbada.</li><li><b>Oh the Places You'll Go</b>: Receive a strange reward.</li><li><b>The Call From Beyond</b>: Complete a mysterious ritual.</li><li><b>Witchcraft</b>: Inscribe something in the grimoire.</li><li><b>Flying Sword</b>: Collect the Holy Sword Endu.</li><li><b>Blade Bathed in Holy Light</b>: Forge the True Holy Sword Akunra.</li><li><b>Most Spiritual Sword</b>: Collect Okbujo's Judgement.</li><li><b>Raging Tempest</b>: Recover the Storm Gem.</li><li><b>Feel the Wind</b>: Recover all five Wind Gems.</li><li><b>Perfected Weaponry</b>: Upgrade every Main Weapon.</li><li><b>Extensive Armaments</b>: Collect every Main Weapon.</li><li><b>Versatile Volley</b>: Collect every type of Throwing Weapon.</li><li><b>Eclectic Accoutrements</b>: Collect every Accessory.</li><li><b>Glimmering Treasures</b>: Collect every Treasure.</li><li><b>Overflowing Energy</b>: Collect four Energy Cells.</li><li><b>Magic Eyes</b>: Collect all four lenses for the Mask of Second Sight.</li><li><b>Ancient Technology</b>: Find a very different type of main weapon.</li><li><b>Well Travelled</b>: Activate every Crystal Monument and Wing Altar.</li><li><b>Emptied Coffers</b>: Open every chest.</li><li><b>Concealed Passages</b>: Open every secret door.</li><li><b>Treacherous Baleen</b>: Defeat Dagoom the Sea King.</li><li><b>Hell Transcribed</b>: Defeat The Necronomicon.</li><li><b>Demonic Servitude</b>: Defeat Poenir and Duenir, Malformed Demonic Aberrations.</li><li><b>Sworn Protector</b>: Defeat Josami Lord Saijha.</li><li><b>Dread Silver</b>: Defeat Herald of Okbujo.</li><li><b>Wake From Dreams</b>: Defeat Usunha and Wujomiod, Shrine of Puwema Gatekeepers.</li><li><b>Beneath Rotten Waters</b>: Defeat the Gigantic Serf.</li><li><b>Fallen Angels</b>: Defeat Blood Angel Lords Yuumed and Woyeki.</li><li><b>Most Unfortunate</b>: Saw Ending 1.</li><li><b>A Kingdom Free From Darkness</b>: Saw Ending 2.</li><li><b>God Slayer</b>: Saw Ending 3.</li><li><b>Eat</b>: Saw Ending 4.</li></ul>
+<h2>How to load your save</h2>
+<p>Choose <b>Load a save file</b> (or <b>Link save folder</b> in Chrome or Edge to reload it automatically) and pick <code>World0_Suspend_0.sav</code> or <code>World0.sav</code> from <code>%LOCALAPPDATA%\QueensDomain\Saved\SaveGames</code>. The save is read in your browser and never uploaded.</p>
+<p class="small">Fan-made and free. Game assets used with the developer's permission.</p>
+</div></details><!--/ABOUT-->
   </div>
   <div class="df" style="flex-direction:column">
     <button class="btn go" id="dQuick" type="button" hidden>Reload save <kbd style="background:rgba(13,16,18,.25);border-color:rgba(13,16,18,.35);color:#0d1012">R</kbd></button>
