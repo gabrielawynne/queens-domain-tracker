@@ -582,9 +582,10 @@ const saveUI=()=>{try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch(e){}
 let st={got:new Set(),turned:0,pos:null,src:''},sel=null,query='';
 // walls opened by switches are saved only through their switches: count the wall once enough switches are in the save
 function withSwitches(got){if(typeof WALL_SWITCHES!=='undefined')for(const[g,[need,sw]]of Object.entries(WALL_SWITCHES))if(sw.filter(x=>got.has(x)).length>=need)got.add(g);return got}
-function setSave(s){st={got:withSwitches(new Set(s.got)),turned:s.turned||0,pos:s.pos||null,src:s.src||'',stats:s.stats||null,inv:Array.isArray(s.inv)?new Set(s.inv):null}}
+function setSave(s){st={old:(s.v||0)<2,got:withSwitches(new Set(s.got)),turned:s.turned||0,pos:s.pos||null,src:s.src||'',stats:s.stats||null,inv:Array.isArray(s.inv)?new Set(s.inv):null}}
 const BAKED=typeof MY_SAVE!=='undefined'?MY_SAVE:null;
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Array.isArray(s.got))setSave(s);else if(BAKED)setSave(BAKED)}catch(e){if(BAKED)setSave(BAKED)}
+setTimeout(()=>{if(st.old&&st.src)toast('<b>Load your save again.</b> The tracker has been updated and your stored save was read by the older version, so some walls and items you already have may show as not done.',20000)},1500);
 
 const tracked=e=>CAT[e.c].track&&!!e.g;
 const got=e=>tracked(e)&&st.got.has(e.g);
@@ -1110,7 +1111,7 @@ function renderDrawer(){
   const c=counts();let t=0,g=0;for(const k in c)if(!MINOR.includes(k)){t+=c[k].t;g+=c[k].g}
   const pc=t?g/t:0,R=37,C=2*Math.PI*R;
   $('dHero').innerHTML=`<div class="ring"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="${R}" fill="none" stroke="#262c31" stroke-width="8"/><circle cx="43" cy="43" r="${R}" fill="none" stroke="var(--skull)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><b>${Math.floor(pc*100)}%</b></div>
-    <div><div class="big">${t-g}</div><div class="sub">things left to find, out of ${t} weapons, treasures, keys, chests and more</div><div class="src" title="${esc(st.src)}">${st.src?esc(st.src):'No save loaded: everything shows as not found'}</div></div>`;
+    <div><div class="big">${t-g}</div><div class="sub">things left to find, out of ${t} weapons, treasures, keys, chests and more</div><div class="src" title="${esc(st.src)}">${st.old&&st.src?'<b style="color:var(--skull)">Load your save again: it was read by an older version of the tracker, so some things you opened may show as not done.</b> ':''}${st.src?esc(st.src):'No save loaded: everything shows as not found'}</div></div>`;
   const ya=youArea();
   let h=st.pos?`<button class="fly me" type="button" data-me><span class="n">Where you are<span class="badge">YOU</span></span><span class="l">${esc(ya||'')}</span></button>`:'';
   for(const a of ANAMES){const tot=E.filter(e=>e.a===a&&tracked(e)&&!MINOR.includes(e.c)),gt=tot.filter(got).length,l=tot.length-gt;

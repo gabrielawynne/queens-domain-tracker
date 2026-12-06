@@ -67,7 +67,7 @@
     for (const k of ['TotalAchievementWeapons', 'TotalAchievementThrowables', 'TotalAchievementAccessories', 'TotalAchievementTreasures', 'TotalSecretDoorsOpened', 'TotalLizerTreasures']) {
       const i = findStr(b, k + '\0'); if (i >= 0) stats[k] = dv.getInt32(i + k.length + 1, true);
     }
-    return { got, turned, pos, inv: inventory(b, dv), stats };
+    return { v: 2, got, turned, pos, inv: inventory(b, dv), stats };   // v: bump when the reader learns something new, so stored saves get re-read
   }
   root.QDSave = { parseSave };
   if (typeof module !== 'undefined') module.exports = root.QDSave;
