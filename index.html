@@ -1117,7 +1117,11 @@ function renderDrawer(){
     h+=`<button class="fly ${areaOn(a)?'':'off'}" type="button" data-fly="${esc(a)}"><span class="n">${esc(a)}${a===ya?'<span class="badge">YOU</span>':''}</span><span class="l ${l?'':'done'}">${l?l+' left':'all done'}</span><span class="pb"><i style="width:${tot.length?gt/tot.length*100:0}%"></i></span></button>`}
   $('dAreas').innerHTML=h;
   renderCollections();
-  $('dKinds').innerHTML=CATS.map(k=>{const o=c[k.k];return `<button class="kt" type="button" data-k="${k.k}" aria-pressed="${ui.cats[k.k]}" style="--c:${k.c}" title="${k.track?`${o.g} of ${o.t} done`:`${o.n} on the map`}"><i></i><span>${esc(k.label)}</span><em>${k.track?(o.l?o.l:'✓'):o.n}</em></button>`}).join('');
+  $('dKinds').innerHTML=CATS.map(k=>{const o=c[k.k];
+    // weapons, throwables, accessories: count the whole collection (shop, drops, evolutions too), not just what lies on the map
+    const col=st.inv&&COLS.some(x=>x[0]===k.k)?COLLECT.filter(x=>x.k===k.k):null,cl=col&&col.filter(x=>!owns(x)).length;
+    const title=col?`${col.length-cl} of ${col.length} collected (${o.g} of ${o.t} on the map). The rest come from the shop, enemies or evolving: see Collections below`:k.track?`${o.g} of ${o.t} done`:`${o.n} on the map`;
+    return `<button class="kt" type="button" data-k="${k.k}" aria-pressed="${ui.cats[k.k]}" style="--c:${k.c}" title="${esc(title)}"><i></i><span>${esc(k.label)}</span><em>${col?(cl?cl:'✓'):k.track?(o.l?o.l:'✓'):o.n}</em></button>`}).join('');
   $('dAll').textContent=CATS.every(k=>ui.cats[k.k])?'Defaults':'Show all';
   $('dGot').checked=ui.showGot;$('dWeb').hidden=!(QD_WEB&&!levelFiles);
 }
