@@ -588,7 +588,10 @@ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Array.isArr
 setTimeout(()=>{if(st.old&&st.src)toast('<b>Load your save again.</b> The tracker has been updated and your stored save was read by the older version, so some walls and items you already have may show as not done.',20000)},1500);
 
 const tracked=e=>CAT[e.c].track&&!!e.g;
-const got=e=>tracked(e)&&st.got.has(e.g);
+// weapons, throwables, accessories count once per type (that is what the challenges ask): a spare copy of a type you own is done
+const COLL_BY=new Map((typeof COLLECT!=='undefined'?COLLECT:[]).map(o=>[o.k+'|'+o.n,o]));
+const haveType=e=>{const o=COLL_BY.get(e.c+'|'+e.n);return !!o&&!!st.inv&&st.inv.has(o.p)};
+const got=e=>tracked(e)&&(st.got.has(e.g)||haveType(e));
 const left=e=>tracked(e)&&!st.got.has(e.g);
 const areaOn=a=>!ui.hidden.includes(a);
 function statusText(e){
@@ -596,6 +599,7 @@ function statusText(e){
   const g=st.got.has(e.g);
   if(e.c==='chest')return g?'Opened':'Not opened';
   if(e.c==='secret')return g?'Opened':'Not found yet';
+  if(!g&&haveType(e))return 'You already have this one';
   return g?'Collected':'Still to find';
 }
 
@@ -1148,7 +1152,7 @@ function whereText(o){
   const w=[];
   for(const g of o.w||[]){const e=byG.get(g);if(e)w.push(['On the map in '+e.a,g])}
   for(const g of o.c||[]){const e=byG.get(g);if(e)w.push(['In a chest in '+e.a,g])}
-  if(o.s)w.push([`Shop, ${o.s.price} coins${o.s.tier?' (shop level '+o.s.tier+')':''}`]);
+  if(o.s)w.push([`Shop, ${o.s.price} coins${o.s.tier?' (shop level '+o.s.tier+')':''}${o.s.u&&o.s.u!==o.n?', appears once you have '+o.s.u:''}`]);
   if(o.e)w.push(['Evolve your '+o.e]);
   for(const h of o.h||[])w.push([h]);
   if(!w.length)w.push(['Not placed in the world: dropped, given or earned']);
