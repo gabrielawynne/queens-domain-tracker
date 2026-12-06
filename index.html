@@ -463,10 +463,10 @@ R.setProperty('--marble',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0
 <p>A free interactive 3D map of the whole world of Queen's Domain: all 12 areas, from the Isle of Neasied to the Petrified Garden. Fly around freely, click any marker to see what it is, and jump to any area from the menu.</p>
 <h2>100% completion tracker</h2>
 <p>Everything you need for a 100% run is on the map, read straight from the game's data:</p>
-<ul><li>69 silver skulls</li><li>105 chests</li><li>120 secret walls and doors</li><li>50 Orbewa eggs</li><li>88 weapons</li><li>19 accessories</li><li>48 treasures</li><li>103 key items (keys, books, data modules, fragments)</li><li>6 energy cells</li><li>17 upgrades (Wind Gems, the Storm Gem, food upgrades)</li></ul>
+<ul><li>69 silver skulls</li><li>105 chests</li><li>120 secret walls and doors</li><li>50 Orbewa eggs</li><li>43 main weapons</li><li>45 throwing weapons</li><li>17 accessories</li><li>47 treasures</li><li>62 key items (keys, books, data modules, lenses)</li><li>43 Travel Crystal and Wing Stone fragments</li><li>6 energy cells</li><li>17 upgrades (Wind Gems, the Storm Gem, food upgrades)</li></ul>
 <p>Load your save and the tracker hides everything you have already collected or opened, so you can see at a glance what is left in each area.</p>
 <h2>Collectables per area</h2>
-<table><tr><td>Isle of Neasied</td><td>70</td></tr><tr><td>Obmuer Temple</td><td>66</td></tr><tr><td>Tower of Knowledge</td><td>62</td></tr><tr><td>Deimpo Mausoleum</td><td>63</td></tr><tr><td>Ancient World</td><td>102</td></tr><tr><td>Siraatsu Castle</td><td>62</td></tr><tr><td>Underworld</td><td>27</td></tr><tr><td>Forgotten Dungeon</td><td>25</td></tr><tr><td>Record of Sin</td><td>40</td></tr><tr><td>Rotting Cavern</td><td>41</td></tr><tr><td>Verdant Hollow</td><td>56</td></tr><tr><td>Petrified Garden</td><td>11</td></tr></table>
+<table><tr><td>Isle of Neasied</td><td>70</td></tr><tr><td>Obmuer Temple</td><td>66</td></tr><tr><td>Tower of Knowledge</td><td>62</td></tr><tr><td>Deimpo Mausoleum</td><td>63</td></tr><tr><td>Ancient World</td><td>102</td></tr><tr><td>Siraatsu Castle</td><td>62</td></tr><tr><td>Underworld</td><td>27</td></tr><tr><td>Forgotten Dungeon</td><td>25</td></tr><tr><td>Record of Sin</td><td>40</td></tr><tr><td>Rotting Cavern</td><td>41</td></tr><tr><td>Verdant Hollow</td><td>56</td></tr><tr><td>Petrified Garden</td><td>10</td></tr></table>
 <h2>All 69 silver skull locations</h2>
 <p>Every Strange Silver Etched Skull is marked on the map. Bring them to the skull door for the challenge The Call From Beyond.</p>
 <ul><li><b>Isle of Neasied</b>: 8 (main island 5, outer isles 2, shop isle 1)</li><li><b>Obmuer Temple</b>: 5 (temple grounds 1, underground 4)</li><li><b>Tower of Knowledge</b>: 5 (tower exterior 4, basement 1)</li><li><b>Deimpo Mausoleum</b>: 5 (entrance 1, middle halls 2, dark maze 2)</li><li><b>Ancient World</b>: 15 (main area 13, drop tunnel 2)</li><li><b>Siraatsu Castle</b>: 6 (castle interior 4, castle exterior 2)</li><li><b>Underworld</b>: 4 (beneath the isle 2, beneath the tower 1, hall of darkness 1)</li><li><b>Forgotten Dungeon</b>: 4 (prison 4)</li><li><b>Record of Sin</b>: 4 (beneath the mausoleum 1, Dekanima 2, beneath the Ancient World 1)</li><li><b>Rotting Cavern</b>: 5 (swamp 5)</li><li><b>Verdant Hollow</b>: 6 (depths 6)</li><li><b>Petrified Garden</b>: 2 (garden 1, final zone 1)</li></ul>
@@ -528,9 +528,11 @@ const short=a=>a.replace(/^(Isle of |Tower of )/,'');
 const CATS=[
   {k:'skull',label:'Silver skulls',c:'#5ef0b0',on:1,beam:1,shape:'skull',track:1},
   {k:'weapon',label:'Weapons',c:'#ff6b6b',on:1,beam:1,shape:'gem',track:1},
+  {k:'throwable',label:'Throwables',c:'#ff9446',on:1,beam:1,shape:'gem',track:1},
   {k:'accessory',label:'Accessories',c:'#ff8fd0',on:1,beam:1,shape:'gem',track:1},
   {k:'treasure',label:'Treasures',c:'#ffd166',on:1,beam:1,shape:'gem',track:1},
   {k:'key',label:'Key items',c:'#b794ff',on:1,beam:1,shape:'gem',track:1},
+  {k:'fragment',label:'Fragments',c:'#bfe8ff',on:1,beam:1,shape:'gem',track:1},
   {k:'energy',label:'Energy cells',c:'#46d2ff',on:1,beam:1,shape:'gem',track:1},
   {k:'upgrade',label:'Upgrades',c:'#c6f432',on:1,beam:1,shape:'gem',track:1},
   {k:'chest',label:'Chests',c:'#e0a96d',on:1,beam:1,shape:'box',track:1},
